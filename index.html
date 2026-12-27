@@ -1080,9 +1080,117 @@
       return `${header}\n${blocks.join('\n')}`;
     }
 
+    function validateBackup(data) {
+      const id = v => typeof v === 'string' && /^[a-zA-Z0-9_-]+$/.test(v);
+      const date = v => typeof v === 'string' && Number.isFinite(Date.parse(v));
+      const number = v => v === '' || (['number', 'string'].includes(typeof v) && Number.isFinite(Number(v)));
+      const time = v => v === null || Number.isFinite(v);
+      const list = (items, valid) => Array.isArray(items) && items.every(valid) &&
+        new Set(items.map(item => item.id)).size === items.length;
+      const named = item => item && id(item.id) && typeof item.name === 'string';
+      const exercise = ex => named(ex) && typeof ex.target === 'string' && typeof ex.isTimed === 'boolean';
+      const routine = r => named(r) && list(r.exercises, exercise);
+      const series = s => s && number(s.reps) && number(s.weight) &&
+        time(s.restSeconds) && Number.isFinite(s.timestamp);
+      const workout = w => w && id(w.id) && typeof w.routineName === 'string' && date(w.startTime) &&
+        Array.isArray(w.exercises) && w.exercises.every(ex => ex && typeof ex.name === 'string' && typeof ex.target === 'string' &&
+          typeof ex.isTimed === 'boolean' && Array.isArray(ex.sets) && ex.sets.every(series));
+      const record = w => workout(w) && date(w.endTime) && typeof w.duration === 'string' && /^(?:< )?[0-9hm in]+$/.test(w.duration);
+      const active = data?.activeWorkout;
+      if (data?.app !== 'GymLog' || data.version !== 1 || !date(data.createdAt) ||
+          !list(data.routines, routine) || !list(data.history, record) ||
+          ![null, 'light', 'dark'].includes(data.theme) ||
+          !(active === null || (workout(active) && id(active.routineId) && time(active.lastRestTimestamp) &&
+            (active.lastRestExerciseName === null || typeof active.lastRestExerciseName === 'string') &&
+            list(active.exercises, ex => exercise(ex) && time(ex.lastTimestamp))))) {
+        throw new Error('Copia incompatible');
+      }
+    }
+
+    async function exportBackup() {
+      try {
+        const data = {
+          app: 'GymLog', version: 1, createdAt: new Date().toISOString(),
+          routines: JSON.parse(localStorage.getItem(STORAGE_KEYS.ROUTINES) ?? JSON.stringify(DEFAULT_ROUTINES)),
+          history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) ?? '[]'),
+          activeWorkout: JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_WORKOUT) ?? 'null'),
+          theme: localStorage.getItem(STORAGE_KEYS.THEME)
+        };
+        validateBackup(data);
+        const name = 'GymLog-' + data.createdAt.replace(/[:.]/g, '-') + '.json';
+        const json = JSON.stringify(data, null, 2);
+        const files = [new File([json], name, { type: 'application/json' })];
+        if (navigator.share && navigator.canShare?.({ files })) {
+          try {
+            await navigator.share({ files });
+            return;
+          } catch (error) {
+            if (error.name === 'AbortError') return;
+          }
+        }
+        downloadFile(json, name, 'application/json');
+      } catch {
+        alert('No se pudo crear la copia. Conserva la aplicación y exporta también el historial en TXT.');
+      }
+    }
+
+    async function importBackup(input) {
+      const file = input.files[0];
+      input.value = '';
+      if (!file) return;
+      let data;
+      try {
+        data = JSON.parse(await file.text());
+        validateBackup(data);
+      } catch {
+        alert('Archivo inválido o incompatible. Elige una copia JSON de GymLog. Tus datos siguen intactos.');
+        return;
+      }
+      const summary = new Date(data.createdAt).toLocaleString() + '\n' +
+        data.routines.length + ' rutinas · ' + data.history.length + ' entrenamientos\n' +
+        'Sesión en curso: ' + (data.activeWorkout ? 'sí' : 'no');
+      if (!confirm(summary + '\n\nSe reemplazarán las rutinas, el historial, la sesión y el tema actuales. Guarda primero una copia si quieres conservarlos. ¿Restaurar?')) return;
+
+      const changes = [
+        [STORAGE_KEYS.ROUTINES, JSON.stringify(data.routines)],
+        [STORAGE_KEYS.HISTORY, JSON.stringify(data.history)],
+        [STORAGE_KEYS.ACTIVE_WORKOUT, data.activeWorkout && JSON.stringify(data.activeWorkout)],
+        [STORAGE_KEYS.THEME, data.theme]
+      ];
+      const write = (key, value) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
+      const undo = [];
+      try {
+        for (const [key, value] of changes) {
+          const previous = localStorage.getItem(key);
+          write(key, value);
+          undo.push([key, previous]);
+        }
+      } catch {
+        try {
+          for (const [key, value] of undo.reverse()) write(key, value);
+        } catch {
+          alert('Restauración incompleta. Conserva el archivo y comprueba el espacio disponible.');
+          return;
+        }
+        alert('No se pudo guardar la copia. Comprueba el espacio disponible. Se conservaron los datos anteriores.');
+        return;
+      }
+      alert('Copia restaurada. GymLog se volverá a abrir.');
+      location.reload();
+    }
+
     function renderHistoryTab(container) {
       container.innerHTML = `
         <div class="space-y-4">
+          <section class="rounded-3xl bg-iosCardLight dark:bg-iosCardDark p-4 shadow-sm">
+            <h3 class="font-bold">Copia de seguridad</h3>
+            <p class="mt-1 mb-3 text-xs text-gray-500 dark:text-gray-400">Incluye rutinas, historial, sesión en curso y tema. En iPhone, elige «Guardar en Archivos» para conservar el JSON.</p>
+            <div class="grid grid-cols-2 gap-2 text-sm font-semibold">
+              <button onclick="exportBackup()" class="rounded-xl py-3 bg-iosBlue text-white">Guardar copia</button>
+              <button onclick="document.getElementById('backup-file').click()" class="rounded-xl py-3 text-iosBlue border border-iosBlue">Restaurar copia</button>
+              <input hidden type="file" id="backup-file" accept=".json,application/json" onchange="importBackup(this)">
+            </div>
+          </section>
           ${state.history.length > 0 ? `
             <button onclick="openExportAllModal()"
               class="w-full py-3.5 px-4 rounded-2xl bg-iosCardLight dark:bg-iosCardDark text-iosBlue font-semibold text-sm shadow-sm border border-gray-100 dark:border-gray-800/80 active:scale-[0.98] transition flex items-center justify-center gap-2">
@@ -1267,11 +1375,11 @@
     function handleDownloadExport() {
       const textarea = document.getElementById('export-textarea');
       if (!textarea) return;
-      downloadTxtFile(textarea.value, exportState.filename);
+      downloadFile(textarea.value, exportState.filename);
     }
 
-    function downloadTxtFile(content, filename) {
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    function downloadFile(content, filename, type = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1279,8 +1387,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Archivo .txt descargado');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
     function confirmDeleteHistory(recordId) {
