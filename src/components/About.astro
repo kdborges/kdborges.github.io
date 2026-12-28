@@ -1,12 +1,16 @@
 ---
-import {bio} from "../data/perfil"
+import { bio } from "../data/perfil";
 ---
-<section id="perfil">
-{(['es','en'] as const).map(lang=><div lang={lang}>
-<small>{lang==='es'?'Sobre mí':'About me'}</small>
-<h2>{lang==='es'?'De Java a la nube.':'From Java to the cloud.'}</h2>
-<p style="max-width:880px">{bio[lang]}</p><br/>
-<a class="pill" href="#experiencia">{lang==='es'?'Experiencia':'Experience'} ↓</a>
-<a class="pill" href="#certificados">{lang==='es'?'Certificados':'Certificates'} →</a>
-</div>)}
-</section>
+<div class="intro" id="perfil">
+  <h1>Kayler Borges</h1>
+  <p lang="es">{bio.es}</p>
+  <p lang="en">{bio.en}</p>
+  <div class="actions">
+    <a class="pill primary" href="#experiencia">
+      <span lang="es">Experiencia</span><span lang="en">Experience</span> ↓
+    </a>
+    <a class="pill" href="#proyectos">
+      <span lang="es">Proyectos</span><span lang="en">Projects</span> →
+    </a>
+  </div>
+</div>

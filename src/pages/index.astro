@@ -4,7 +4,6 @@ import Projects from "../components/Projects.astro";
 import Certificates from "../components/Certificates.astro";
 import Navbar from "../components/Navbar.astro";
 import Hero from "../components/Hero.astro";
-import About from "../components/About.astro";
 import Experience from "../components/Experience.astro";
 import Skills from "../components/Skills.astro";
 import Footer from "../components/Footer.astro";
@@ -33,7 +32,6 @@ import Footer from "../components/Footer.astro";
 <Navbar/>
 <main id="home">
 <Hero/>
-<About/>
 <Projects featured/>
 <Experience/>
 <Skills/>
@@ -47,18 +45,16 @@ import Footer from "../components/Footer.astro";
     let lang =
       new URLSearchParams(location.search).get("lang") === "en" ? "en" : "es";
     const t = (es, en) => (lang === "en" ? en : es);
-    const button = (href, text, style = "") =>
-      `<a class="pill ${style}" href="${href}">${text}</a>`;
     function render(navigate=true) {
       document.documentElement.lang = lang;
       document.title = "Kayler Borges · Cloud Engineer";
-      const about = t("Sobre mí", "About me"),
+      const
         projects = t("Proyectos", "Projects"),
         cert = t("Certificados", "Certificates"),
         contact = t("Contacto", "Contact");
       $("#links").innerHTML = [
-        ["inicio", t("Inicio", "Home")],
-        ["perfil", about],
+        ["inicio", t("Inicio","Home")],
+        ["experiencia", t("Experiencia","Experience")],
         ["proyectos", projects],
         ["certificados", cert],
         ["contacto", contact],
@@ -69,11 +65,7 @@ import Footer from "../components/Footer.astro";
       $("#theme").ariaLabel = t("Cambiar tema", "Toggle theme");
       $("#lang").textContent = t("EN", "ES");
       $("#lang").ariaLabel = t("Switch to English", "Cambiar a español");
-      $(".down").ariaLabel = about;
-      $(".intro").innerHTML =
-        `<label>Cloud Engineer</label><h1>Kayler Borges</h1><p>${t("Infraestructura en AWS, automatización y desarrollo backend.", "AWS infrastructure, automation and backend development.")}</p><div class="actions">${button("#proyectos", t("Ver proyectos", "View projects") + " →", "primary")}${button("#perfil", about)}</div>`;
-      $("#contacto").innerHTML =
-        `<h2>${contact}</h2><div class="actions">${button("https://www.linkedin.com/in/kayler-borges", "LinkedIn ↗", "primary")}</div>`;
+      $(".down").ariaLabel = t("Proyecto destacado","Featured project");
       $("footer").innerHTML =
         '© Kayler Borges <a href="#inicio">' + t("Inicio", "Home") + " ↑</a>";
       if (navigate) route();
@@ -93,7 +85,7 @@ import Footer from "../components/Footer.astro";
       render(false);
     };
     function route() {
-      const id = location.hash.slice(1) || "inicio";
+      const id = location.hash === "#perfil" ? "inicio" : location.hash.slice(1) || "inicio";
       $("#catalog").hidden = !["proyectos", "gymlog"].includes(id);
       $("#certs").hidden = id !== "certificados";
       home.hidden = !$("#catalog").hidden || !$("#certs").hidden;
