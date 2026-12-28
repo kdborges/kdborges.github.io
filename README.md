@@ -16,6 +16,6 @@ Edita `src/data/certificados.ts` para añadir otras fichas. Usa `tipo: "pdf"` co
 
 ## Publicación
 
-El flujo Astro Pages compila en cada push a main con Node.js 24 y comprueba la copia de GymLog. En las pull requests solo valida la compilación. Para publicar dist, seleccionar GitHub Actions en Settings → Pages → Source.
+El flujo Astro Pages compila en cada push a main con Node.js 24 y comprueba la copia de GymLog. En las pull requests solo valida la compilación. GitHub Pages publica dist automáticamente desde GitHub Actions.
 
 Para comprobar el resultado localmente, ejecuta `npm run build` y revisa `dist/`. No subas dist al repositorio.
