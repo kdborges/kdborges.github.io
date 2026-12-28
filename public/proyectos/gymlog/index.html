@@ -155,8 +155,7 @@
     const DEFAULT_ROUTINES = [{id:'demo', name:'Entrenamiento completo', exercises:[
       {id:'bench',name:'Press banca',target:'3x10',isTimed:false},
       {id:'core',name:'Plancha abdominal',target:'3x40s',isTimed:true},
-      {id:'run',name:'Cinta',target:'2km 10min',isTimed:false},
-      {id:'bike',name:'AirBike',target:'4mi 15min',isTimed:false}
+      {id:'bike',name:'AirBike',target:'cardio',isTimed:false}
     ]}];
 
     function demoSession(){
@@ -164,26 +163,52 @@
       return {id:'demo-session',routineName:routine.name,startTime:new Date(end-2700000).toISOString(),
         endTime:new Date(end).toISOString(),duration:'45 min',
         exercises:routine.exercises.map((ex,i)=>({...ex, sets:Array.from({length:i<2?3:1},(_,j)=>({
-          reps:['10','40','2','4'][i],weight:['60','','10','15'][i],restSeconds:null,
-          timestamp:end-([40,30,15,0][i]-j*2)*60000
+          reps:['10','40','4'][i],weight:['60','','15'][i],...(i===2?{unit:'mi'}:{}),restSeconds:null,
+          timestamp:end-([40,30,0][i]-j*2)*60000
         }))}))};
     }
 
     function goal(target){
       const t=target.toLowerCase().replace(/\s/g,'').replace(/,/g,'.');
+      if(t==='cardio') return {cardio:true};
+      const seconds=t.match(/^(\d+)(?:s|seg|segundos?)$/);
+      if(seconds) return {timed:true,first:seconds[1]};
       const series=t.match(/^\d+[x×](\d+)(s|seg|segundos?)?$/);
       if(series) return {first:series[1],timed:!!series[2]};
-      const parts=t.match(/\d+(?:\.\d+)?(?:min|km|mi)/g);
-      if(!parts || parts.join('')!==t || parts.length>2) return {};
+      const compact=t.replace(/minutos?/g,"min").replace(/millas?/g,"mi");
+      const parts=compact.match(/\d+(?:\.\d+)?(?:min|km|mi)/g);
+      if(!parts || parts.join('')!==compact || parts.length>2) return {};
       const time=parts.find(v=>v.endsWith('min')), dist=parts.find(v=>!v.endsWith('min'));
+      if(!time && dist && parts.length===1) return {cardio:true,unit:dist.slice(-2),first:dist.slice(0,-2)};
       if(!time || (!dist && parts.length>1)) return {};
       const minutes=time.slice(0,-3);
-      return {cardio:true,unit:dist?.slice(-2),first:dist?dist.slice(0,-2):minutes,second:dist?minutes:''};
+      return {cardio:true,unit:dist?.slice(-2),first:dist?dist.slice(0,-2):'',second:minutes};
     }
     function cardioText(ex,s){
       const g=goal(ex.target);
       if(!g.cardio) return '';
-      return g.unit ? (s.reps!=='' ? s.reps+' '+g.unit+' · ':'')+(s.weight||'–')+' min' : (s.reps||'–')+' min';
+
+      if(!s.unit && !g.unit && g.second) return s.reps+' min';
+      const unit=s.unit==='mi'||(!s.unit && g.unit==='mi')?'mi':'km';
+      return [s.reps!=='' ? s.reps+' '+unit:'',s.weight!=='' ? s.weight+' min':''].filter(Boolean).join(' · ');
+    }
+
+    function chooseUnit(i,j,unit){
+      const ex=state.activeWorkout.exercises[i];
+      ex.sets[j].unit=unit;
+      localStorage.setItem(STORAGE_KEYS.ROUTINES+':unit:'+ex.id,unit);
+      saveActiveWorkout();
+      renderCurrentTab();
+    }
+
+    function formats(){
+      openModal(`<section class="w-full max-w-md bg-white dark:bg-iosCardDark rounded-t-3xl sm:rounded-3xl p-6 overflow-auto max-h-[88dvh]">
+        <h2 class="text-xl font-bold">Formatos de entrenamiento</h2>
+        ${[['Fuerza',['3x10','3 series de 10 repeticiones']],['Tiempo',['3x40s','3 series de 40 segundos'],['60s','60 segundos']],['Cardio',['cardio','Distancia y minutos libres'],['10min','Solo tiempo previsto'],['5km','Solo distancia prevista'],['4mi 15min','Distancia y tiempo previstos']]].map(([title,...rows])=>`
+          <h3 class="mt-5 mb-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">${title}</h3>
+          ${rows.map(([code,label])=>`<div class="flex items-center gap-3 py-1 text-sm"><b class="text-iosBlue bg-iosBlue/10 rounded-lg text-center py-1 w-24 shrink-0">${code}</b>${label}</div>`).join('')}`).join('')}
+        <p class="my-5 text-sm text-gray-500 dark:text-gray-400">Puedes usar espacios y mayúsculas. Por ejemplo, 3 x 10 y 3X10 funcionan igual. En cardio puedes cambiar entre km y mi en cada serie.</p>
+        <button onclick="closeModal()" class="w-full bg-iosBlue text-white font-semibold rounded-xl py-3">Entendido</button></section>`,true);
     }
 
     let state = {
@@ -214,6 +239,16 @@
 
         const savedActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_WORKOUT);
         state.activeWorkout = savedActive ? JSON.parse(savedActive) : null;
+        // Before the unit selector, time-only sets stored minutes in reps.
+        for(const ex of state.activeWorkout?.exercises || []){
+          const g=goal(ex.target);
+          if(!g.cardio) continue;
+          for(const set of ex.sets){
+            if(set.unit) continue;
+            if(!g.unit && g.second){ set.weight=set.reps; set.reps=''; }
+            set.unit=g.unit || 'km';
+          }
+        }
         if(savedActive===null && savedHistory===null && savedRoutines===null){
           state.history=[demoSession()];
           saveRoutines(); saveHistory();
@@ -395,6 +430,7 @@
         history: 'Historial'
       };
       document.getElementById('header-title').textContent = titles[tab];
+      if(tab==='routines') document.getElementById('header-title').insertAdjacentHTML('beforeend', '<button aria-label="Guía de formatos" onclick="formats()" class="inline-flex items-center justify-center w-9 h-9 text-iosBlue align-middle"><span class="border-2 border-current rounded-full w-5 h-5 text-sm leading-4">i</span></button>');
 
       ['train', 'routines', 'history'].forEach((t) => {
         const btn = document.getElementById(`tab-${t}`);
@@ -547,14 +583,14 @@
     }
 
     function renderActiveExerciseCard(ex, exIndex) {
-      const g=goal(ex.target), single=g.cardio?!g.unit:ex.isTimed;
+      const g=goal(ex.target), single=!g.cardio && ex.isTimed;
       const setsHtml = ex.sets.length === 0
         ? `<p class="text-xs text-gray-400 dark:text-gray-500 py-2 text-center">Sin series registradas todavía</p>`
         : `
           <div class="space-y-2 mb-3">
             <div class="grid ${single ? 'grid-cols-[36px_1fr_36px]' : 'grid-cols-[36px_1fr_1fr_36px]'} gap-2 px-1 text-[11px] font-semibold uppercase text-gray-400 dark:text-gray-500">
               <span class="text-center">#</span>
-              <span class="text-center">${g.cardio ? (g.unit ? 'Distancia ('+g.unit+')':'Minutos') : single ? 'Segundos' : 'Reps'}</span>
+              <span class="text-center">${g.cardio ? 'Distancia' : single ? 'Segundos' : 'Reps'}</span>
               ${single ? '' : '<span class="text-center">'+(g.cardio?'Minutos':'Kg')+'</span>'}
               <span></span>
             </div>
@@ -571,15 +607,18 @@
                   </div>
                 ` : ''}
                 <div class="grid ${single ? 'grid-cols-[36px_1fr_36px]' : 'grid-cols-[36px_1fr_1fr_36px]'} gap-2 items-center">
+                  ${g.cardio ? `<div class="col-start-2 flex bg-gray-100 dark:bg-iosCardDarkElevated rounded-xl p-1 gap-1">
+                    ${['km','mi'].map(u=>`<button aria-pressed="${set.unit===u}" onclick="chooseUnit(${exIndex},${setIndex},'${u}')" class="flex-1 rounded-lg text-xs font-bold h-7 ${set.unit===u?'bg-iosBlue text-white shadow-sm':'text-gray-500 dark:text-gray-300'}">${u}</button>`).join('')}
+                  </div><span class="col-span-2"></span>` : ''}
                   <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-iosCardDarkElevated flex items-center justify-center text-xs font-bold text-gray-600 dark:text-gray-300 mx-auto">
                     ${setIndex + 1}
                   </div>
-                  <input type="number" inputmode="${g.cardio?'decimal':'numeric'}" step="any"  placeholder="${single ? '30' : '10'}"
+                  <input type="${g.cardio?'text':'number'}" inputmode="${g.cardio?'decimal':'numeric'}" step="any"  placeholder="${g.cardio ? '—' : single ? '30' : '10'}"
                     value="${set.reps}"
                     oninput="updateSetField(${exIndex}, ${setIndex}, 'reps', this.value)"
                     class="w-full h-11 text-center text-base font-semibold rounded-xl bg-gray-100 dark:bg-iosCardDarkElevated border border-transparent focus:border-iosBlue focus:bg-white dark:focus:bg-black outline-none transition">
                   ${single ? '' : `
-                    <input type="number" inputmode="decimal" step="${g.cardio?'any':'0.5'}"  placeholder="0"
+                    <input type="${g.cardio?'text':'number'}" inputmode="decimal" step="${g.cardio?'any':'0.5'}"  placeholder="0"
                       value="${set.weight}"
                       oninput="updateSetField(${exIndex}, ${setIndex}, 'weight', this.value)"
                       class="w-full h-11 text-center text-base font-semibold rounded-xl bg-gray-100 dark:bg-iosCardDarkElevated border border-transparent focus:border-iosBlue focus:bg-white dark:focus:bg-black outline-none transition">
@@ -602,7 +641,7 @@
             <div>
               <h3 class="font-bold text-base leading-snug">${exIndex + 1}. ${escapeHtml(ex.name)}</h3>
               <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-iosCardDarkElevated text-xs font-medium text-gray-600 dark:text-gray-300">
-                Objetivo: ${escapeHtml(ex.target)}
+                ${/^cardio$/i.test(ex.target)?'cardio':'Objetivo: '+escapeHtml(ex.target)}
               </span>
             </div>
             <span class="text-xs font-semibold text-iosBlue">${ex.sets.length} ${ex.sets.length === 1 ? 'serie' : 'series'}</span>
@@ -732,6 +771,7 @@
       }
 
       ex.sets.push({
+        ...(goal(ex.target).cardio ? {unit:lastSet?.unit || goal(ex.target).unit || (localStorage.getItem(STORAGE_KEYS.ROUTINES+':unit:'+ex.id)==='mi'?'mi':'km')} : {}),
         reps: lastSet ? lastSet.reps : goal(ex.target).first ?? '',
         weight: lastSet ? lastSet.weight : goal(ex.target).second ?? '',
         restSeconds: restSeconds,
@@ -750,6 +790,10 @@
       if (!state.activeWorkout) return;
       const ex = state.activeWorkout.exercises[exIndex];
       const set = ex.sets[setIndex];
+      if(goal(ex.target).cardio){
+        value=value.replace(',','.');
+        if(!/^(?:\d+(?:\.\d*)?|\.\d+)?$/.test(value)) { if(document.activeElement.tagName==='INPUT') document.activeElement.value=set[field]; return; }
+      }
       set[field] = value;
 
       const isFilled = ex.isTimed || (goal(ex.target).cardio && !goal(ex.target).unit)
@@ -991,7 +1035,7 @@
                         </svg>
                       </button>
                     </div>
-                    <input type="text" placeholder="3x10 · 3x40s · 2km 10min · 4mi 15min" aria-label="Objetivo" value="${escapeHtml(ex.target)}"
+                    <input type="text" placeholder="ej. 3x10, 3x40s o cardio" aria-label="Objetivo" value="${escapeHtml(ex.target)}"
                       oninput="draftRoutine.exercises[${i}].target = this.value"
                       class="w-full h-9 px-3 rounded-lg bg-white dark:bg-iosCardDark border border-gray-200 dark:border-gray-700 outline-none text-xs">
                   </div>
@@ -1104,7 +1148,7 @@
       const named = item => item && id(item.id) && typeof item.name === 'string';
       const exercise = ex => named(ex) && typeof ex.target === 'string' && typeof ex.isTimed === 'boolean';
       const routine = r => named(r) && list(r.exercises, exercise);
-      const series = s => s && number(s.reps) && number(s.weight) &&
+      const series = s => s && (s.unit===undefined || ['mi','km'].includes(s.unit)) && number(s.reps) && number(s.weight) &&
         time(s.restSeconds) && Number.isFinite(s.timestamp);
       const workout = w => w && id(w.id) && typeof w.routineName === 'string' && date(w.startTime) &&
         Array.isArray(w.exercises) && w.exercises.every(ex => ex && typeof ex.name === 'string' && typeof ex.target === 'string' &&
