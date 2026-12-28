@@ -50,14 +50,12 @@ import Footer from "../components/Footer.astro";
       document.title = "Kayler Borges · Cloud Engineer";
       const
         projects = t("Proyectos", "Projects"),
-        cert = t("Certificados", "Certificates"),
-        contact = t("Contacto", "Contact");
+        cert = t("Certificados", "Certificates");
       $("#links").innerHTML = [
         ["inicio", t("Inicio","Home")],
         ["experiencia", t("Experiencia","Experience")],
         ["proyectos", projects],
         ["certificados", cert],
-        ["contacto", contact],
       ]
         .map(([k, v]) => `<a href="#${k}">${v}</a>`)
         .join("");
@@ -85,7 +83,7 @@ import Footer from "../components/Footer.astro";
       render(false);
     };
     function route() {
-      const id = location.hash === "#perfil" ? "inicio" : location.hash.slice(1) || "inicio";
+      const id = ["#perfil","#contacto"].includes(location.hash) ? "inicio" : location.hash.slice(1) || "inicio";
       $("#catalog").hidden = !["proyectos", "gymlog"].includes(id);
       $("#certs").hidden = id !== "certificados";
       home.hidden = !$("#catalog").hidden || !$("#certs").hidden;
@@ -110,7 +108,7 @@ import Footer from "../components/Footer.astro";
       ctx.globalCompositeOperation = light ? "source-over" : "lighter";
       for (let j = 0; j < 3; j++) {
         const g = ctx.createLinearGradient(0, 0, 1400, 0);
-        ["#304dff", "#468eff", "#655aff", "#9b55ff", "#ec77fe"].forEach(
+        ["#722bd0", "#9553ef", "#8842f4", "#ae50f7", "#df70fe"].forEach(
           (v, i) => g.addColorStop(i / 4, v),
         );
         ctx.strokeStyle = g;

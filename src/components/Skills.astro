@@ -3,7 +3,6 @@ import {formacion} from '../data/formacion'
 ---
 <section id="formacion">
 {(['es','en'] as const).map(l=><div lang={l}>
-<small>{l==='es'?'Perfil técnico':'Technical profile'}</small>
 <h2>{l==='es'?'Competencias':'Skills'}</h2>
 <div class="grid">{formacion(l).map(([title,...lines])=><div class="box"><h3>{title}</h3>{lines.map(line=><p>{line}</p>)}</div>)}</div>
 </div>)}

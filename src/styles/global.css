@@ -104,8 +104,8 @@ nav a:hover,
   place-items: center;
   position: relative;
   overflow: hidden;
-  text-align: center;
-  background: radial-gradient(ellipse at 50% 93%, #4c42fa29, transparent 58%);
+  text-align: left;
+  background: radial-gradient(ellipse at 50% 93%, #812cda29, transparent 58%);
 }
 canvas {
   position: absolute;
@@ -113,11 +113,6 @@ canvas {
   height: 100%;
   inset: 0;
   pointer-events: none;
-}
-.intro {
-  position: relative;
-  transform: translateY(-7%);
-  animation: appear 0.95s ease-out;
 }
 @keyframes appear {
   from {
@@ -153,24 +148,11 @@ h3 {
 h1 {
   font-size: clamp(72px, 9vw, 132px);
 }
-.intro h1 {
-  font-size: clamp(92px, 15vw, 218px);
-  letter-spacing: -0.085em;
-  padding: 0 0.1em 0.08em 0;
-  margin: 10px 0 0;
-  background: linear-gradient(170deg, var(--fg) 40%, #aaa8da 90%);
-  background-clip: text;
-  color: transparent;
-}
 p {
   color: var(--muted);
   line-height: 1.55;
   font-size: clamp(17px, 1.55vw, 22px);
   max-width: 620px;
-}
-.intro p {
-  margin: auto;
-  letter-spacing: -0.04em;
 }
 .actions {
   justify-content: center;
@@ -376,16 +358,6 @@ footer {
     background: var(--bg);
     font-size: 18px;
   }
-  .intro {
-    width: 92%;
-  }
-  .intro h1 {
-    font-size: 26vw;
-    margin: 22px 0 8px;
-  }
-  .intro p {
-    max-width: min(86vw, 350px);
-  }
   .pill {
     padding: 14px 18px;
     font-size: 14px;
@@ -432,13 +404,6 @@ footer {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-}
-.intro h1 {
-  font-size: clamp(72px, 11vw, 168px);
-  padding-right: 0.06em;
-}
-.intro p {
-  max-width: min(86vw, 650px); text-wrap: pretty;
 }
 #lang {
   font-weight: bold;
@@ -488,7 +453,6 @@ ul {
 .box p + p {
   margin-top: 15px;
 }
-#contacto .actions,
 .feature .actions {
   justify-content: flex-start;
 }
@@ -521,16 +485,6 @@ nav div {
 @media (max-width: 720px) {
   #lang {
     margin-left: 0;
-  }
-  .intro h1 {
-    font-size: 19vw;
-    line-height: 0.98;
-  }
-  .intro {
-    max-width: 390px;
-  }
-  .intro p {
-    max-width: min(86vw, 350px);
   }
   summary.row {
     gap: 8px;
@@ -630,9 +584,45 @@ summary small {
     animation: appear 0.32s ease-out;
   }
 }
-#contacto .pill { min-width: 170px; gap: 10px; }
-@media (max-width: 460px) {
-  #contacto .pill {flex: 1; min-width: 125px; gap: 7px; padding-inline: 8px;}
-  .intro .pill {gap: 7px; padding-inline: 14px;}
-  .intro h1 {font-size: 17vw;}
+
+.intro {
+  position: relative;
+  width: min(1120px,88%);
+  transform: translateY(-9%);
+  animation: appear .95s ease-out;
+}
+.intro h1 {
+  font-size: clamp(36px,7vw,94px);
+  letter-spacing: -.06em;
+  line-height: 1.12;
+}
+.name {
+  background: linear-gradient(105deg,#c9a0ff,#a766ff 55%,#d881ff);
+  background-clip: text;
+  color: transparent;
+}
+.light .name {background-image:linear-gradient(105deg,#6938cc,#9023b4)}
+.intro p {
+  margin: 24px 0 0;
+  max-width: 630px;
+  color: color-mix(in srgb,var(--fg) 76%,var(--muted));
+  text-wrap: pretty;
+}
+.intro .actions {justify-content:flex-start}
+#contacto .pill {
+  background:color-mix(in srgb,var(--bg) 82%,#ab73ff);
+  border-color:#ad86eb80;
+  padding:12px 21px;
+  font-size:17px;
+  gap:10px;
+}
+#contacto .pill:hover {border-color:#bb8cff;opacity:1}
+.shortcuts {margin-top:24px;gap:26px;font-size:16px;font-weight:600;color:#d4b8ff}
+.light .shortcuts {color:#612897}
+@media(max-width:540px){
+  .intro h1 {font-size:11.4vw}
+  .intro p {margin-top:18px}
+  #contacto {gap:9px}
+  #contacto .pill {padding:12px 11px;font-size:15px;gap:7px}
+  .shortcuts {font-size:15px;gap:20px}
 }
