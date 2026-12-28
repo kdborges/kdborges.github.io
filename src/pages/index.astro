@@ -64,8 +64,6 @@ import Footer from "../components/Footer.astro";
       $("#lang").textContent = t("EN", "ES");
       $("#lang").ariaLabel = t("Switch to English", "Cambiar a español");
       $(".down").ariaLabel = t("Proyecto destacado","Featured project");
-      $("footer").innerHTML =
-        '© Kayler Borges <a href="#inicio">' + t("Inicio", "Home") + " ↑</a>";
       if (navigate) route();
     }
     function closeMenu() {

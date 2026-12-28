@@ -1,1 +1,27 @@
-<footer></footer>
+<footer>
+  <span>© Kayler Borges</span>
+  <div>
+    <a href="mailto:kaylerdavid@gmail.com"><span lang="es">Contacto</span><span lang="en">Contact</span></a>
+    <a href="#inicio"><span lang="es">Inicio</span><span lang="en">Home</span> ↑</a>
+  </div>
+</footer>
+
+<style>
+  footer {
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+  }
+  div {
+    display: flex;
+    gap: 18px;
+    white-space: nowrap;
+  }
+  a {
+    padding-block: 10px;
+  }
+  a:hover, a:focus-visible {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+</style>
