@@ -1,0 +1,168 @@
+---
+import "../styles/global.css";
+import Projects from "../components/Projects.astro";
+import Certificates from "../components/Certificates.astro";
+import Navbar from "../components/Navbar.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Experience from "../components/Experience.astro";
+import Skills from "../components/Skills.astro";
+import Footer from "../components/Footer.astro";
+---
+<!doctype html>
+<html lang="es"><head>
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Kayler Borges · Cloud Engineer</title>
+<script is:inline>
+    // Mantener el acceso desde el icono de GymLog instalado en iOS antes del traslado.
+    try {
+      if (
+        navigator.standalone &&
+        !location.hash &&
+        !location.search &&
+        ["history", "routines", "active_workout"].some(
+          (k) => localStorage.getItem("gymlog_" + k + "_v1") !== null,
+        )
+      )
+        location.replace("proyectos/gymlog/");
+    } catch {}
+  </script>
+</head><body>
+<Navbar/>
+<main id="home">
+<Hero/>
+<About/>
+<Projects featured/>
+<Experience/>
+<Skills/>
+</main>
+<Projects/><Certificates/>
+<Footer/>
+<script is:inline>
+    const $ = (s) => document.querySelector(s),
+      nav = $("nav"),
+      home = $("#home");
+    let lang =
+      new URLSearchParams(location.search).get("lang") === "en" ? "en" : "es";
+    const t = (es, en) => (lang === "en" ? en : es);
+    const button = (href, text, style = "") =>
+      `<a class="pill ${style}" href="${href}">${text}</a>`;
+    function render(navigate=true) {
+      document.documentElement.lang = lang;
+      document.title = "Kayler Borges · Cloud Engineer";
+      const about = t("Sobre mí", "About me"),
+        projects = t("Proyectos", "Projects"),
+        cert = t("Certificados", "Certificates"),
+        contact = t("Contacto", "Contact");
+      $("#links").innerHTML = [
+        ["inicio", t("Inicio", "Home")],
+        ["perfil", about],
+        ["proyectos", projects],
+        ["certificados", cert],
+        ["contacto", contact],
+      ]
+        .map(([k, v]) => `<a href="#${k}">${v}</a>`)
+        .join("");
+      $("#menu").textContent = t("Menú", "Menu");
+      $("#theme").ariaLabel = t("Cambiar tema", "Toggle theme");
+      $("#lang").textContent = t("EN", "ES");
+      $("#lang").ariaLabel = t("Switch to English", "Cambiar a español");
+      $(".down").ariaLabel = about;
+      $(".intro").innerHTML =
+        `<label>Cloud Engineer</label><h1>Kayler Borges</h1><p>${t("Infraestructura en AWS, automatización y desarrollo backend.", "AWS infrastructure, automation and backend development.")}</p><div class="actions">${button("#proyectos", t("Ver proyectos", "View projects") + " →", "primary")}${button("#perfil", about)}</div>`;
+      $("#contacto").innerHTML =
+        `<small>${contact}</small><h2>${t("¿Hablamos?", "Let’s talk.")}</h2><div class="actions">${button("mailto:kaylerdavid@gmail.com", "kaylerdavid@gmail.com", "primary")}${button("https://linkedin.com/in/kayler-borges", "LinkedIn ↗")}${button("https://github.com/Relyak", "GitHub ↗")}</div>`;
+      $("footer").innerHTML =
+        '© Kayler Borges <a href="#inicio">' + t("Inicio", "Home") + " ↑</a>";
+      if (navigate) route();
+    }
+    function closeMenu() {
+      nav.classList.remove("open");
+      $("#menu").setAttribute("aria-expanded", "false");
+    }
+    $("#menu").onclick = () =>
+      $("#menu").setAttribute("aria-expanded", nav.classList.toggle("open"));
+    nav.addEventListener("click", (e) => {
+      if (e.target.closest("a")) closeMenu();
+    });
+    $("#lang").onclick = () => {
+      lang = t("en", "es");
+      history.replaceState(null, "", "?lang=" + lang + location.hash);
+      render(false);
+    };
+    function route() {
+      const id = location.hash.slice(1) || "inicio";
+      $("#catalog").hidden = !["proyectos", "gymlog"].includes(id);
+      $("#certs").hidden = id !== "certificados";
+      home.hidden = !$("#catalog").hidden || !$("#certs").hidden;
+      for (const a of document.querySelectorAll("#links a"))
+        a.classList.toggle("on", a.hash === "#" + id);
+      draw();
+      if (home.hidden || id === "inicio")
+        scrollTo({ top: 0, behavior: "instant" });
+      else document.getElementById(id)?.scrollIntoView();
+    }
+    const canvas = $("canvas"),
+      ctx = canvas.getContext("2d");
+    function draw() {
+      if (home.hidden) return;
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight,
+        r = Math.min(devicePixelRatio, 2);
+      canvas.width = w * r;
+      canvas.height = h * r;
+      ctx.scale((r * w) / 1400, (r * h) / 900);
+      const light = document.body.classList.contains("light");
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
+      for (let j = 0; j < 3; j++) {
+        const g = ctx.createLinearGradient(0, 0, 1400, 0);
+        ["#304dff", "#468eff", "#655aff", "#9b55ff", "#ec77fe"].forEach(
+          (v, i) => g.addColorStop(i / 4, v),
+        );
+        ctx.strokeStyle = g;
+        for (let i = 0; i < 115; i++) {
+          let t = i / 114;
+          ctx.beginPath();
+          for (let x = -10; x <= 1410; x += 5) {
+            let u = x / 1400,
+              y =
+                688 +
+                125 * Math.cos(5.2 * u - 2.7 + j * 0.39) +
+                85 * Math.sin(7 * u + t * 1.9 + j * 0.44) +
+                t * 145 -
+                82 +
+                j * 23;
+            ctx.lineTo(x, y);
+          }
+          ctx.globalAlpha =
+            (light ? 0.16 : 0.23) *
+            (0.25 + 0.75 * Math.pow(Math.sin(t * 3.14), 3));
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+          if (i % 5 === 0) {
+            ctx.lineWidth = 28;
+            ctx.globalAlpha = light ? 0.009 : 0.016;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    $("#theme").onclick = () => {
+      $("#theme").textContent = document.body.classList.toggle("light")
+        ? "☾"
+        : "☼";
+      draw();
+    };
+    onresize = draw;
+    onhashchange = route;
+    render(true);
+    const io = new IntersectionObserver((entries) =>
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.classList.add("reveal");
+      }),
+    );
+    document.querySelectorAll("section").forEach((el) => io.observe(el));
+</script>
+</body></html>

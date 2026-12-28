@@ -1,0 +1,10 @@
+---
+import {experiencia} from '../data/experiencia';
+import ExperienceCard from './ExperienceCard.astro';
+const jobs=[...experiencia].sort((a,b)=>b.inicio.localeCompare(a.inicio));
+---
+<section id="experiencia">
+ <div lang="es"><small>Trayectoria</small><h2>Experiencia</h2></div>
+ <div lang="en"><small>Career</small><h2>Experience</h2></div>
+ {jobs.map(item=><ExperienceCard item={item}/>)}
+</section>

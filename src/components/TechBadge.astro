@@ -1,0 +1,5 @@
+---
+interface Props { stack?: string[] }
+const {stack=[]}=Astro.props;
+---
+{stack.length>0 && <div class="badges">{stack.map(tech=><span>{tech}</span>)}</div>}

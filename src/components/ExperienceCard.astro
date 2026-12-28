@@ -1,0 +1,30 @@
+---
+import {periodo,type ExperienciaItem} from '../types/experiencia';
+import TechBadge from './TechBadge.astro';
+interface Props { item: ExperienciaItem }
+const {item}=Astro.props;
+const langs=['es','en'] as const;
+---
+<details id={item.id}>
+ <summary class="row">
+  <strong>{langs.map(l=><b lang={l}>{item.rol[l]}</b>)}</strong>
+  <span>{item.empresa}</span>
+  <small>{langs.map(l=><time lang={l}>{periodo(item,l)}</time>)}</small>
+ </summary>
+ <div class="job">
+  <TechBadge stack={item.stack}/>
+  {langs.map(l=><div lang={l}>
+   {item.resumen && <p>{item.resumen[l]}</p>}
+   {item.bullets && item.bullets[l].length>0 && <ul>{item.bullets[l].map(text=><li>{text}</li>)}</ul>}
+  </div>)}
+  {item.proyectos && item.proyectos.length>0 && <div class="clients">
+   <small lang="es">Proyectos destacados</small><small lang="en">Featured projects</small>
+   <div class="grid">{item.proyectos.map(p=><article id={p.id} class="box">
+    <h3>{p.cliente}</h3>
+    {langs.map(l=><small lang={l}>{periodo(p,l)}</small>)}
+    <TechBadge stack={p.stack}/>
+    {langs.map(l=><ul lang={l}>{p.bullets[l].map(text=><li>{text}</li>)}</ul>)}
+   </article>)}</div>
+  </div>}
+ </div>
+</details>

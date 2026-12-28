@@ -1,0 +1,28 @@
+---
+import { proyectos } from "../data/proyectos";
+interface Props { featured?:boolean }
+const { featured=false }=Astro.props;
+const items=featured?proyectos.slice(0,1):proyectos;
+---
+<section id={featured?'destacado':'catalog'} hidden={!featured} class:list={{page:!featured}}>
+{(['es','en'] as const).map(lang=>{
+ const t=(es:string,en:string)=>lang==='es'?es:en;
+ return <div lang={lang}>
+ {featured?<small>{t('Proyecto destacado','Featured project')}</small>:<><small>{t('Catálogo','Catalogue')}</small><h1>{t('Proyectos','Projects')}.</h1></>}
+ {items.map(p=><article>
+ {featured?<div class="row"><h2>{p.nombre}</h2><a href="#proyectos">{t('Proyectos','Projects')} →</a></div>:<h3>{p.nombre}</h3>}
+ <div class={p.nombre==='GymLog'?'feature':'box'}>
+ <div>
+ {p.nombre==='GymLog'&&<><small>{t('Aplicación web','Web app')} · Fitness</small><h2>{t('Serie a serie.','Set by set.')}</h2></>}
+ <p>{p[lang]}</p>
+ <div class="actions">
+ <a class="pill primary" href={p.ruta}>{t('Abrir','Open')} {p.nombre} →</a>
+ {p.codigo&&<a class="pill" href={p.codigo}>GitHub ↗</a>}
+ </div></div>
+ {p.nombre==='GymLog'&&<div class="phone" aria-hidden="true"><b>GymLog</b><strong>{t('Rutina','Routine')} A</strong>
+ <div>{t('Prensa de piernas','Leg press')}<br/><span>3 {t('series','sets')} · 10 reps</span><br/>100 kg　105 kg　110 kg</div>
+ <div>{t('Press de pecho','Chest press')}<br/><span>3 {t('series','sets')} · 8 reps</span><br/>40 kg　45 kg　45 kg</div></div>}
+ </div></article>)}
+ </div>
+})}
+</section>
