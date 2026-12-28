@@ -8,7 +8,7 @@ const items=featured?proyectos.slice(0,1):proyectos;
 {(['es','en'] as const).map(lang=>{
  const t=(es:string,en:string)=>lang==='es'?es:en;
  return <div lang={lang}>
- {featured?<small>{t('Proyecto destacado','Featured project')}</small>:<><small>{t('Catálogo','Catalogue')}</small><h1>{t('Proyectos','Projects')}.</h1></>}
+ { !featured && <h1>{t('Proyectos','Projects')}.</h1> }
  {items.map(p=><article>
  {featured?<div class="row"><h2>{p.nombre}</h2><a href="#proyectos">{t('Proyectos','Projects')} →</a></div>:<h3>{p.nombre}</h3>}
  <div class={p.nombre==='GymLog'?'feature':'box'}>
