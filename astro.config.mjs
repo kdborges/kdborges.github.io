@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config";
 export default defineConfig({
-  site: "https://relyak.github.io",
+  site: "https://kdborges.github.io",
   build: { inlineStylesheets: "always" },
 });

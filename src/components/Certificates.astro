@@ -9,7 +9,7 @@ const fichas = certificados.map(cert => {
   const credly = !pdf && new URL(cert.url).hostname === "www.credly.com";
   return {
     ...cert,
-    href: disponible ? cert.url : undefined,
+    href: disponible ? (pdf ? cert.url.slice(1) : cert.url) : undefined,
     es: pdf ? "Ver certificado PDF" : credly ? "Ver en Credly" : "Ver certificado",
     en: pdf ? "View PDF certificate" : credly ? "View on Credly" : "View certificate",
   };

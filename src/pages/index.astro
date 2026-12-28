@@ -73,7 +73,7 @@ import Footer from "../components/Footer.astro";
       $(".intro").innerHTML =
         `<label>Cloud Engineer</label><h1>Kayler Borges</h1><p>${t("Infraestructura en AWS, automatización y desarrollo backend.", "AWS infrastructure, automation and backend development.")}</p><div class="actions">${button("#proyectos", t("Ver proyectos", "View projects") + " →", "primary")}${button("#perfil", about)}</div>`;
       $("#contacto").innerHTML =
-        `<small>${contact}</small><h2>${t("¿Hablamos?", "Let’s talk.")}</h2><div class="actions">${button("mailto:kaylerdavid@gmail.com", "kaylerdavid@gmail.com", "primary")}${button("https://linkedin.com/in/kayler-borges", "LinkedIn ↗")}${button("https://github.com/Relyak", "GitHub ↗")}</div>`;
+        `<h2>${contact}</h2><div class="actions">${button("https://www.linkedin.com/in/kayler-borges", "LinkedIn ↗", "primary")}</div>`;
       $("footer").innerHTML =
         '© Kayler Borges <a href="#inicio">' + t("Inicio", "Home") + " ↑</a>";
       if (navigate) route();
