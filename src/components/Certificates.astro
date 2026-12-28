@@ -1,14 +1,38 @@
 ---
-import {insignias} from '../data/certificados'
+import { statSync } from "node:fs";
+import { certificados } from "../data/certificados";
+
+const fichas = certificados.map(cert => {
+  const pdf = cert.tipo === "pdf";
+  const archivo = pdf ? statSync("public" + cert.url, { throwIfNoEntry: false }) : undefined;
+  const disponible = !pdf || (archivo?.isFile() && archivo.size > 0);
+  const credly = !pdf && new URL(cert.url).hostname === "www.credly.com";
+  return {
+    ...cert,
+    href: disponible ? cert.url : undefined,
+    es: pdf ? "Ver certificado PDF" : credly ? "Ver en Credly" : "Ver certificado",
+    en: pdf ? "View PDF certificate" : credly ? "View on Credly" : "View certificate",
+  };
+});
 ---
 <section class="page" hidden id="certs">
- <small>Kayler Borges</small><h1 lang="es">Certificados.</h1><h1 lang="en">Certificates.</h1>
- <div class="grid">
- {insignias.map(({nombre,año,id})=><a class="box" href={'https://www.credly.com/badges/'+id}>
- <small>AWS Certified · {año}</small><h3>{nombre}</h3><p lang="es">Ver en Credly ↗</p><p lang="en">View on Credly ↗</p>
- </a>)}
- <div class="box"><small>goFLUENT · 2025</small><h3>Certificate of English Proficiency</h3><p>CEFR C1 · goFLUENT C1.3</p></div>
- </div><br/>
- <p lang="es">Certificaciones internas de BBVA · APX / LRBA · 2025</p>
- <p lang="en">Internal BBVA certifications · APX / LRBA · 2025</p>
+  <small>Kayler Borges</small>
+  <h1 lang="es">Certificados.</h1>
+  <h1 lang="en">Certificates.</h1>
+  <div class="grid">
+    {fichas.map(({ nombre, año, entidad, nivel, href, es, en }) => {
+      const Card = href ? "a" : "article";
+      return (
+        <Card class="box" {...(href ? {href, target:"_blank", rel:"noopener noreferrer"} : {})}>
+          <small>{entidad} · {año}</small>
+          <h3>{nombre}</h3>
+          {nivel && <p>{nivel}</p>}
+          {href && <p><span lang="es">{es}</span><span lang="en">{en}</span> ↗</p>}
+        </Card>
+      );
+    })}
+  </div>
+  <br/>
+  <p lang="es">Certificaciones internas de BBVA · APX / LRBA · 2025</p>
+  <p lang="en">Internal BBVA certifications · APX / LRBA · 2025</p>
 </section>

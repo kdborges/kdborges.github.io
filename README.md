@@ -8,8 +8,14 @@ Astro estático con TypeScript. Usar Node.js 24 y ejecutar `npm ci` y `npm run d
 - Para añadir un proyecto personal, crear su carpeta bajo `public/proyectos/` y añadir su ficha a `src/data/proyectos.ts`. El primero se destaca en portada.
 - Editar GymLog solo en `public/proyectos/gymlog/index.html`. Mantener la ruta y las claves de almacenamiento.
 
+## Certificados
+
+Para activar el enlace de goFLUENT, guarda el PDF en `public/certificados/gofluent-c1.pdf`. El archivo será público. Revisa antes sus datos personales.
+
+Edita `src/data/certificados.ts` para añadir otras fichas. Usa `tipo: "pdf"` con una URL como `/certificados/nombre.pdf` o `tipo: "externo"` con una URL HTTPS. Si el PDF falta o está vacío, la ficha se muestra sin enlace.
+
 ## Publicación
 
-Ejecutar `npm run build` antes de hacer commit. Comprueba los tipos, genera dist y copia la web en la raíz para GitHub Pages. Revisar y subir tanto las fuentes como el resultado generado. GitHub Pages publica desde main, sin instalar Node en el servidor.
+El flujo Astro Pages compila en cada push a main con Node.js 24 y comprueba la copia de GymLog. En las pull requests solo valida la compilación. Para publicar dist, seleccionar GitHub Actions en Settings → Pages → Source.
 
-No editar directamente el index.html raíz ni las copias generadas en proyectos/ y portfolio/. Al eliminar una ruta de public, retirar también su copia publicada.
+Para comprobar el resultado localmente, ejecuta `npm run build` y revisa `dist/`. No subas dist al repositorio.

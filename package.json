@@ -4,11 +4,14 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "npm run check && astro build && node publish.mjs"
+    "build": "npm run check && astro build"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "astro": "^7.5.3",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
   }
 }
