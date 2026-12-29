@@ -1,3 +1,4 @@
+// Entrenar
 function renderTrainTab(container) {
   if (!state.activeWorkout) {
     stopLiveTimer();
@@ -5,22 +6,22 @@ function renderTrainTab(container) {
     container.innerHTML = `
       <div class="space-y-5 mt-2">
         <div class="hero">
-          <h2>¿Listo para<br>entrenar?</h2>
-          <button onclick="openSelectRoutineModal()" class="primary">Iniciar entrenamiento <span aria-hidden="true">→</span></button>
+          <h2>${tr('ready')}</h2>
+          <button onclick="openSelectRoutineModal()" class="primary">${tr('start')} <span aria-hidden="true">→</span></button>
         </div>
 
         <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 px-1 mb-2.5">Inicio rápido</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 px-1 mb-2.5">${tr('quick')}</h3>
           <div class="grid grid-cols-1 gap-3">
             ${state.routines.map(r => `
               <button onclick="startWorkout('${r.id}')"
                 class="w-full text-left card flex items-center justify-between active:scale-[0.98] transition">
                 <div>
                   <div class="font-semibold text-base">${escapeHtml(r.name)}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">${r.exercises.length} ejercicios</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">${r.exercises.length} ${r.exercises.length===1 ? tr('exercise') : tr('exercisesCount')}</div>
                 </div>
                 <span class="px-3 py-1.5 rounded-full bg-iosBlue/10 text-iosBlue text-xs font-semibold">
-                  Empezar
+                  ${tr('begin')}
                 </span>
               </button>
             `).join('')}
@@ -29,7 +30,7 @@ function renderTrainTab(container) {
 
         ${lastWorkout ? `
           <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 px-1 mb-2.5">Último entrenamiento</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 px-1 mb-2.5">${tr('last')}</h3>
             <button onclick="openHistoryDetailModal('${lastWorkout.id}')"
               class="w-full text-left card flex items-center justify-between active:scale-[0.98] transition">
               <div>
@@ -57,7 +58,7 @@ function renderTrainTab(container) {
         <div>
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-iosGreen animate-pulse"></span>
-            <span class="text-xs font-semibold uppercase tracking-wide text-iosGreen">En curso</span>
+            <span class="text-xs font-semibold uppercase tracking-wide text-iosGreen">${tr('live')}</span>
           </div>
           <h2 class="text-lg font-bold mt-0.5">${escapeHtml(w.routineName)}</h2>
           <p class="text-xs text-gray-500 dark:text-gray-400">Inicio: ${formatTime(w.startTime)} · ${formatDateShort(w.startTime)}</p>
@@ -65,7 +66,7 @@ function renderTrainTab(container) {
         <div class="text-right">
           <div id="live-timer" class="text-2xl font-mono font-bold text-iosBlue tabular-nums">00:00</div>
           <button onclick="confirmCancelWorkout()" class="text-xs text-iosRed font-medium mt-1 active:opacity-60">
-            Cancelar
+            ${tr('cancel')}
           </button>
         </div>
       </div>
@@ -74,12 +75,12 @@ function renderTrainTab(container) {
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 rounded-full bg-iosOrange animate-pulse shrink-0"></span>
           <span class="text-xs font-semibold text-iosOrange truncate">
-            Descanso · <span id="rest-pill-exercise">${hasActiveRest ? escapeHtml(w.lastRestExerciseName) : ''}</span>
+            ${tr('rest')} · <span id="rest-pill-exercise">${hasActiveRest ? escapeHtml(w.lastRestExerciseName) : ''}</span>
           </span>
         </div>
         <div class="flex items-center gap-2 shrink-0 ml-2">
           <span id="live-rest-timer" class="text-sm font-mono font-bold text-iosOrange tabular-nums">00:00</span>
-          <button onclick="clearRestTimer()" aria-label="Ocultar descanso" class="w-5 h-5 rounded-full bg-iosOrange/20 text-iosOrange flex items-center justify-center">
+          <button onclick="clearRestTimer()" aria-label="${tr('hide')}" class="w-5 h-5 rounded-full bg-iosOrange/20 text-iosOrange flex items-center justify-center">
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -97,7 +98,7 @@ function renderTrainTab(container) {
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
-          Finalizar entrenamiento
+          ${tr('finish')}
         </button>
       </div>
     </div>
@@ -109,13 +110,13 @@ function renderTrainTab(container) {
 function renderActiveExerciseCard(ex, exIndex) {
   const g=goal(ex.target), single=!g.cardio && ex.isTimed;
   const setsHtml = ex.sets.length === 0
-    ? `<p class="text-xs text-gray-400 dark:text-gray-500 py-2 text-center">Sin series registradas todavía</p>`
+    ? `<p class="text-xs text-gray-400 dark:text-gray-500 py-2 text-center">${tr('none')}</p>`
     : `
       <div class="space-y-2 mb-3">
         <div class="grid ${single ? 'grid-cols-[36px_1fr_36px]' : 'grid-cols-[36px_1fr_1fr_36px]'} gap-2 px-1 text-[11px] font-semibold uppercase text-gray-400 dark:text-gray-500">
           <span class="text-center">#</span>
-          <span class="text-center">${g.cardio ? 'Distancia' : single ? 'Segundos' : 'Reps'}</span>
-          ${single ? '' : '<span class="text-center">'+(g.cardio?'Minutos':'Kg')+'</span>'}
+          <span class="text-center">${g.cardio ? tr('distance') : single ? tr('seconds') : 'Reps'}</span>
+          ${single ? '' : '<span class="text-center">'+(g.cardio?tr('minutes'):'Kg')+'</span>'}
           <span></span>
         </div>
         ${ex.sets.map((set, setIndex) => `
@@ -126,7 +127,7 @@ function renderActiveExerciseCard(ex, exIndex) {
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Descanso: ${formatRestSeconds(set.restSeconds)}
+                  ${tr('rest')}: ${formatRestSeconds(set.restSeconds)}
                 </span>
               </div>
             ` : ''}
@@ -147,7 +148,7 @@ function renderActiveExerciseCard(ex, exIndex) {
                   oninput="updateSetField(${exIndex}, ${setIndex}, 'weight', this.value)"
                   class="w-full h-11 text-center text-base font-semibold rounded-xl bg-gray-100 dark:bg-iosCardDarkElevated border border-transparent focus:border-iosBlue focus:bg-white dark:focus:bg-black outline-none transition">
               `}
-              <button onclick="deleteSet(${exIndex}, ${setIndex})" aria-label="Eliminar serie"
+              <button onclick="deleteSet(${exIndex}, ${setIndex})" aria-label="${tr('deleteSet')}"
                 class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-iosRed active:bg-iosRed/10 transition mx-auto">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -165,10 +166,10 @@ function renderActiveExerciseCard(ex, exIndex) {
         <div>
           <h3 class="font-bold text-base leading-snug">${exIndex + 1}. ${escapeHtml(ex.name)}</h3>
           <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-iosCardDarkElevated text-xs font-medium text-gray-600 dark:text-gray-300">
-            ${/^cardio$/i.test(ex.target)?'cardio':'Objetivo: '+escapeHtml(ex.target)}
+            ${/^cardio$/i.test(ex.target)?'cardio':tr('target')+': '+escapeHtml(ex.target)}
           </span>
         </div>
-        <span class="text-xs font-semibold text-iosBlue">${ex.sets.length} ${ex.sets.length === 1 ? 'serie' : 'series'}</span>
+        <span class="text-xs font-semibold text-iosBlue">${ex.sets.length} ${ex.sets.length === 1 ? tr('set') : tr('sets')}</span>
       </div>
 
       ${setsHtml}
@@ -178,7 +179,7 @@ function renderActiveExerciseCard(ex, exIndex) {
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        Añadir serie
+        ${tr('addSet')}
       </button>
     </div>
   `;
@@ -186,7 +187,7 @@ function renderActiveExerciseCard(ex, exIndex) {
 
 function openSelectRoutineModal() {
   if (state.routines.length === 0) {
-    showToast('Crea una rutina primero en la pestaña Rutinas', 'info');
+    showToast(tr('first'), 'info');
     switchTab('routines');
     return;
   }
@@ -194,7 +195,7 @@ function openSelectRoutineModal() {
     <div class="bg-iosCardLight dark:bg-iosCardDark w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up">
       <div class="w-10 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mb-4 sm:hidden"></div>
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold">Elegir rutina</h3>
+        <h3 class="text-lg font-bold">${tr('choose')}</h3>
         <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-iosCardDarkElevated flex items-center justify-center text-gray-500">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -207,7 +208,7 @@ function openSelectRoutineModal() {
             class="w-full text-left p-4 rounded-2xl bg-gray-50 dark:bg-iosCardDarkElevated active:scale-[0.98] transition flex items-center justify-between">
             <div>
               <div class="font-bold text-base">${escapeHtml(r.name)}</div>
-              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">${r.exercises.length} ejercicios</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">${r.exercises.length} ${r.exercises.length===1 ? tr('exercise') : tr('exercisesCount')}</div>
             </div>
             <svg class="w-5 h-5 text-iosBlue" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -241,7 +242,7 @@ function startWorkout(routineId) {
   };
   saveActiveWorkout();
   switchTab('train');
-  showToast(`¡Entrenamiento iniciado!`);
+  showToast(tr('started'));
 }
 
 function startLiveTimer() {
@@ -351,15 +352,15 @@ function deleteSet(exIndex, setIndex) {
 
 function confirmCancelWorkout() {
   openConfirmModal(
-    'Cancelar entrenamiento',
-    'Se perderán las series registradas en esta sesión actual.',
-    'Sí, cancelar',
+    tr('cancelWorkout'),
+    tr('lose'),
+    tr('yesCancel'),
     () => {
       state.activeWorkout = null;
       saveActiveWorkout();
       stopLiveTimer();
       renderCurrentTab();
-      showToast('Entrenamiento cancelado', 'info');
+      showToast(tr('cancelled'), 'info');
     }
   );
 }
@@ -380,9 +381,9 @@ function finishWorkout() {
   const totalSets = cleanedExercises.reduce((acc, ex) => acc + ex.sets.length, 0);
   if (totalSets === 0) {
     openConfirmModal(
-      'Sin series registradas',
-      'No has añadido ninguna serie todavía. ¿Quieres finalizar y guardar igualmente?',
-      'Guardar igual',
+      tr('empty'),
+      tr('saveEmpty'),
+      tr('anyway'),
       () => completeWorkoutSave(startTime, endTime, duration, cleanedExercises, totalSets)
     );
     return;
@@ -415,30 +416,26 @@ function completeWorkoutSave(startTime, endTime, duration, cleanedExercises, tot
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
-      <h3 class="text-xl font-bold mb-1">¡Entrenamiento guardado!</h3>
+      <h3 class="text-xl font-bold mb-1">${tr('saved')}</h3>
       <p class="text-sm text-gray-500 dark:text-gray-400 mb-5">${escapeHtml(record.routineName)}</p>
       <div class="grid grid-cols-2 gap-3 mb-6">
         <div class="bg-gray-50 dark:bg-iosCardDarkElevated rounded-2xl p-3">
-          <div class="text-xs text-gray-500 dark:text-gray-400">Duración</div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">${tr('duration')}</div>
           <div class="text-lg font-bold mt-0.5">${duration}</div>
         </div>
         <div class="bg-gray-50 dark:bg-iosCardDarkElevated rounded-2xl p-3">
-          <div class="text-xs text-gray-500 dark:text-gray-400">Series totales</div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">${tr('total')}</div>
           <div class="text-lg font-bold mt-0.5">${totalSets}</div>
         </div>
       </div>
       <button onclick="closeModal(); switchTab('history');"
         class="w-full py-3.5 rounded-2xl primary font-semibold text-sm active:scale-[0.98] transition mb-2">
-        Ver en el historial
+        ${tr('view')}
       </button>
       <button onclick="closeModal()"
         class="w-full py-2.5 text-sm font-medium text-gray-500 dark:text-gray-400">
-        Cerrar
+        ${tr('close')}
       </button>
     </div>
   `);
 }
-
-// =========================================================================
-// PESTAÑA 2: RUTINAS
-// =========================================================================

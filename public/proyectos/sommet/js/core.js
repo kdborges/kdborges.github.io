@@ -9,9 +9,9 @@ const STORAGE_KEYS = {
 };
 
 
-const DEFAULT_ROUTINES = [{id:'demo', name:'Entrenamiento completo', exercises:[
-  {id:'bench',name:'Press banca',target:'3x10',isTimed:false},
-  {id:'core',name:'Plancha abdominal',target:'3x40s',isTimed:true},
+const DEFAULT_ROUTINES = [{id:'demo', name:tr('demo'), exercises:[
+  {id:'bench',name:tr('bench'),target:'3x10',isTimed:false},
+  {id:'core',name:tr('plank'),target:'3x40s',isTimed:true},
   {id:'bike',name:'AirBike',target:'cardio',isTimed:false}
 ]}];
 
@@ -28,11 +28,11 @@ function demoSession(){
 function goal(target){
   const t=target.toLowerCase().replace(/\s/g,'').replace(/,/g,'.');
   if(t==='cardio') return {cardio:true};
-  const seconds=t.match(/^(\d+)(?:s|seg|segundos?)$/);
+  const seconds=t.match(/^(\d+)(?:s|seg|segundos?|secs?|seconds?)$/);
   if(seconds) return {timed:true,first:seconds[1]};
-  const series=t.match(/^\d+[x×](\d+)(s|seg|segundos?)?$/);
+  const series=t.match(/^\d+[x×](\d+)(s|seg|segundos?|secs?|seconds?)?$/);
   if(series) return {first:series[1],timed:!!series[2]};
-  const compact=t.replace(/minutos?/g,"min").replace(/millas?/g,"mi");
+  const compact=t.replace(/minutos?|minutes?/g,"min").replace(/millas?|miles?/g,"mi");
   const parts=compact.match(/\d+(?:\.\d+)?(?:min|km|mi)/g);
   if(!parts || parts.join('')!==compact || parts.length>2) return {};
   const time=parts.find(v=>v.endsWith('min')), dist=parts.find(v=>!v.endsWith('min'));
@@ -60,12 +60,12 @@ function chooseUnit(i,j,unit){
 
 function formats(){
   openModal(`<section class="w-full max-w-md bg-white dark:bg-iosCardDark rounded-t-3xl sm:rounded-3xl p-6 overflow-auto max-h-[88dvh]">
-    <h2 class="text-xl font-bold">Formatos de entrenamiento</h2>
-    ${[['Fuerza',['3x10','3 series de 10 repeticiones']],['Tiempo',['3x40s','3 series de 40 segundos'],['60s','60 segundos']],['Cardio',['cardio','Distancia y minutos libres'],['10min','Solo tiempo previsto'],['5km','Solo distancia prevista'],['4mi 15min','Distancia y tiempo previstos']]].map(([title,...rows])=>`
+    <h2 class="text-xl font-bold">${tr('formats')}</h2>
+    ${[[tr('strength'),['3x10',tr('repExample')]],[tr('time'),['3x40s',tr('timeExample')],['60s',tr('oneMinute')]],['Cardio',['cardio',tr('free')],['10min',tr('onlyTime')],['5km',tr('onlyDistance')],['4mi 15min',tr('both')]]].map(([title,...rows])=>`
       <h3 class="mt-5 mb-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">${title}</h3>
       ${rows.map(([code,label])=>`<div class="flex items-center gap-3 py-1 text-sm"><b class="text-iosBlue bg-iosBlue/10 rounded-lg text-center py-1 w-24 shrink-0">${code}</b>${label}</div>`).join('')}`).join('')}
-    <p class="my-5 text-sm text-gray-500 dark:text-gray-400">Puedes usar espacios y mayúsculas. Por ejemplo, 3 x 10 y 3X10 funcionan igual. En cardio puedes cambiar entre km y mi en cada serie.</p>
-    <button onclick="closeModal()" class="w-full primary font-semibold rounded-xl py-3">Entendido</button></section>`,true);
+    <p class="my-5 text-sm text-gray-500 dark:text-gray-400">${tr('tip')}</p>
+    <button onclick="closeModal()" class="w-full primary font-semibold rounded-xl py-3">${tr('ok')}</button></section>`,true);
 }
 
 let state = {
@@ -181,7 +181,7 @@ function isTimedExercise(name, target = '') {
 
 function formatDate(isoString) {
   const d = new Date(isoString);
-  return d.toLocaleDateString('es-ES', {
+  return d.toLocaleDateString(locale, {
     weekday: 'short',
     day: '2-digit',
     month: 'short',
@@ -191,7 +191,7 @@ function formatDate(isoString) {
 
 function formatDateShort(isoString) {
   const d = new Date(isoString);
-  return d.toLocaleDateString('es-ES', {
+  return d.toLocaleDateString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric'
@@ -200,7 +200,7 @@ function formatDateShort(isoString) {
 
 function formatTime(isoString) {
   const d = new Date(isoString);
-  return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
 function formatElapsed(ms) {
@@ -283,12 +283,12 @@ function copyTextToClipboard(text) {
 function switchTab(tab) {
   state.currentTab = tab;
   const titles = {
-    train: 'Entrenar',
-    routines: 'Rutinas',
-    history: 'Historial'
+    train: tr('train'),
+    routines: tr('routines'),
+    history: tr('history')
   };
   document.getElementById('header-title').textContent = titles[tab];
-  if(tab==='routines') document.getElementById('header-title').insertAdjacentHTML('beforeend', '<button aria-label="Guía de formatos" onclick="formats()" class="inline-flex items-center justify-center w-9 h-9 text-iosBlue align-middle"><span class="border-2 border-current rounded-full w-5 h-5 text-sm leading-4">i</span></button>');
+  if(tab==='routines') document.getElementById('header-title').insertAdjacentHTML('beforeend', `<button aria-label="${tr('help')}" onclick="formats()" class="inline-flex items-center justify-center w-9 h-9 text-iosBlue align-middle"><span class="border-2 border-current rounded-full w-5 h-5 text-sm leading-4">i</span></button>`);
 
   ['train', 'routines', 'history'].forEach((t) => {
     const btn = document.getElementById(`tab-${t}`);
@@ -315,9 +315,6 @@ function renderCurrentTab() {
   }
 }
 
-// =========================================================================
-// PESTAÑA 1: ENTRENAR
-// =========================================================================
 
 // Solo en el primer acceso. Conservamos las claves originales de GymLog.
 function migrateGymLog() {

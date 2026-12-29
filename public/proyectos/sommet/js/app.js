@@ -1,3 +1,4 @@
+// Ventanas e inicio
 function openModal(innerHtml, bottomSheet = false) {
   const root = document.getElementById('modal-root');
   root.innerHTML = `
@@ -25,7 +26,7 @@ function openConfirmModal(title, message, confirmLabel, onConfirm) {
         </button>
         <button onclick="closeModal()"
           class="w-full py-2.5 rounded-2xl bg-gray-100 dark:bg-iosCardDarkElevated font-semibold text-sm active:scale-[0.98] transition">
-          Volver
+          ${tr('back')}
         </button>
       </div>
     </div>

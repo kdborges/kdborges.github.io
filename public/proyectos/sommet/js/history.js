@@ -1,3 +1,4 @@
+// Historial y exportación
 function formatWorkoutToPlainText(record, includeRest = true) {
   const blocks = [];
   record.exercises.forEach(ex => {
@@ -7,7 +8,7 @@ function formatWorkoutToPlainText(record, includeRest = true) {
         ? `${s.reps || 0}s`
         : `${s.reps !== '' ? s.reps : '0'}x${s.weight !== '' ? s.weight : '0'}`);
       if (includeRest && s.restSeconds) {
-        return `${base} (desc: ${formatRestSeconds(s.restSeconds)})`;
+        return `${base} (${tr("restShort")}: ${formatRestSeconds(s.restSeconds)})`;
       }
       return base;
     });
@@ -40,7 +41,7 @@ function validateBackup(data) {
       !(active === null || (workout(active) && id(active.routineId) && time(active.lastRestTimestamp) &&
         (active.lastRestExerciseName === null || typeof active.lastRestExerciseName === 'string') &&
         list(active.exercises, ex => exercise(ex) && time(ex.lastTimestamp))))) {
-    throw new Error('Copia incompatible');
+    throw new Error(tr('badBackup'));
   }
 }
 
@@ -67,7 +68,7 @@ async function exportBackup() {
     }
     downloadFile(json, name, 'application/json');
   } catch {
-    alert('No se pudo crear la copia. Conserva la aplicación y exporta también el historial en TXT.');
+    alert(tr('backupError'));
   }
 }
 
@@ -80,13 +81,13 @@ async function importBackup(input) {
     data = JSON.parse(await file.text());
     validateBackup(data);
   } catch {
-    alert('Archivo inválido o incompatible. Elige una copia JSON de Sommet o GymLog. Tus datos siguen intactos.');
+    alert(tr('invalid'));
     return;
   }
-  const summary = new Date(data.createdAt).toLocaleString() + '\n' +
-    data.routines.length + ' rutinas · ' + data.history.length + ' entrenamientos\n' +
-    'Sesión en curso: ' + (data.activeWorkout ? 'sí' : 'no');
-  if (!confirm(summary + '\n\nSe reemplazarán las rutinas, el historial, la sesión y el tema actuales. Guarda primero una copia si quieres conservarlos. ¿Restaurar?')) return;
+  const summary = new Date(data.createdAt).toLocaleString(locale) + '\n' +
+    data.routines.length + ' '+tr('routineCount')+' · ' + data.history.length + ' '+tr('workouts')+'\n' +
+    tr('current') + (data.activeWorkout ? tr('yes') : 'no');
+  if (!confirm(summary + '\n\n'+ tr('restoreQuestion'))) return;
 
   const changes = [
     [STORAGE_KEYS.ROUTINES, JSON.stringify(data.routines)],
@@ -106,13 +107,13 @@ async function importBackup(input) {
     try {
       for (const [key, value] of undo.reverse()) write(key, value);
     } catch {
-      alert('Restauración incompleta. Conserva el archivo y comprueba el espacio disponible.');
+      alert(tr('partial'));
       return;
     }
-    alert('No se pudo guardar la copia. Comprueba el espacio disponible. Se conservaron los datos anteriores.');
+    alert(tr('space'));
     return;
   }
-  alert('Copia restaurada. Sommet se volverá a abrir.');
+  alert(tr('restored'));
   location.reload();
 }
 
@@ -120,11 +121,11 @@ function renderHistoryTab(container) {
   container.innerHTML = `
     <div class="space-y-4">
       <section class="rounded-3xl bg-iosCardLight dark:bg-iosCardDark p-4 shadow-sm">
-        <h3 class="font-bold">Copia de seguridad</h3>
-        <p class="mt-1 mb-3 text-xs text-gray-500 dark:text-gray-400">Incluye rutinas, historial, sesión en curso y tema. Elige «Guardar en Archivos» para conservar el JSON.</p>
+        <h3 class="font-bold">${tr('backup')}</h3>
+        <p class="mt-1 mb-3 text-xs text-gray-500 dark:text-gray-400">${tr('backupHelp')}</p>
         <div class="grid grid-cols-2 gap-2 text-sm font-semibold">
-          <button onclick="exportBackup()" class="rounded-xl py-3 primary">Guardar copia</button>
-          <button onclick="document.getElementById('backup-file').click()" class="rounded-xl py-3 text-iosBlue border border-iosBlue">Restaurar copia</button>
+          <button onclick="exportBackup()" class="rounded-xl py-3 primary">${tr('saveBackup')}</button>
+          <button onclick="document.getElementById('backup-file').click()" class="rounded-xl py-3 text-iosBlue border border-iosBlue">${tr('restore')}</button>
           <input hidden type="file" id="backup-file" accept=".json,application/json" onchange="importBackup(this)">
         </div>
       </section>
@@ -134,7 +135,7 @@ function renderHistoryTab(container) {
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          Exportar historial completo
+          ${tr('exportAll')}
         </button>
       ` : ''}
 
@@ -145,8 +146,8 @@ function renderHistoryTab(container) {
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <h3 class="font-bold text-base mb-1">Aún no hay entrenamientos</h3>
-          <p class="text-xs text-gray-500 dark:text-gray-400">Cuando finalices una sesión aparecerá guardada aquí.</p>
+          <h3 class="font-bold text-base mb-1">${tr('noWorkouts')}</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400">${tr('after')}</p>
         </div>
       ` : `
         <div class="space-y-3">
@@ -165,7 +166,7 @@ function renderHistoryTab(container) {
                       ${item.duration}
                     </span>
                     <span class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-iosCardDarkElevated text-gray-600 dark:text-gray-300 text-[11px] font-medium">
-                      ${totalSets} series
+                      ${totalSets} ${totalSets===1 ? tr('set') : tr('sets')}
                     </span>
                   </div>
                 </div>
@@ -207,7 +208,7 @@ function openHistoryDetailModal(recordId) {
           <div class="p-3 rounded-xl bg-gray-50 dark:bg-iosCardDarkElevated">
             <div class="font-semibold text-sm mb-1.5">${escapeHtml(ex.name)}</div>
             ${!ex.sets || ex.sets.length === 0 ? `
-              <p class="text-xs text-gray-400">Sin series</p>
+              <p class="text-xs text-gray-400">${tr('noSets')}</p>
             ` : `
               <div class="flex flex-wrap gap-1.5">
                 ${ex.sets.map(s => `
@@ -225,11 +226,11 @@ function openHistoryDetailModal(recordId) {
       <div class="pt-3 mt-2 border-t border-gray-100 dark:border-gray-800 space-y-2">
         <button onclick="openExportDayModal('${record.id}')"
           class="w-full py-3 rounded-2xl primary font-semibold text-sm active:scale-[0.98] transition">
-          Exportar este día
+          ${tr('exportThis')}
         </button>
         <button onclick="confirmDeleteHistory('${record.id}')"
           class="w-full py-2.5 rounded-xl text-iosRed font-semibold text-xs active:opacity-60">
-          Eliminar registro
+          ${tr('deleteEntry')}
         </button>
       </div>
     </div>
@@ -240,7 +241,7 @@ function openExportDayModal(recordId) {
   const record = state.history.find(h => h.id === recordId);
   if (!record) return;
   exportState = {
-    title: 'Exportar día',
+    title: tr('exportDay'),
     filename: `entrenamiento-${formatDateShort(record.startTime).replace(/\//g, '-')}.txt`,
     records: [record],
     includeRest: true
@@ -250,7 +251,7 @@ function openExportDayModal(recordId) {
 
 function openExportAllModal() {
   exportState = {
-    title: 'Historial completo',
+    title: tr('all'),
     filename: 'sommet-historial-completo.txt',
     records: state.history,
     includeRest: true
@@ -280,7 +281,7 @@ function renderExportModal() {
       </div>
 
       <label class="flex items-center justify-between p-3 mb-3 rounded-2xl bg-gray-50 dark:bg-iosCardDarkElevated cursor-pointer select-none">
-        <span class="text-sm font-medium">Incluir tiempos de descanso</span>
+        <span class="text-sm font-medium">${tr('include')}</span>
         <input type="checkbox" ${exportState.includeRest ? 'checked' : ''}
           onchange="toggleExportRest(this.checked)"
           class="w-5 h-5 accent-iosBlue rounded">
@@ -291,11 +292,11 @@ function renderExportModal() {
       <div class="grid grid-cols-2 gap-2.5 mt-4">
         <button onclick="handleCopyExport()"
           class="py-3 rounded-2xl primary font-semibold text-sm active:scale-[0.98] transition">
-          Copiar texto
+          ${tr('copy')}
         </button>
         <button onclick="handleDownloadExport()"
           class="py-3 rounded-2xl bg-gray-100 dark:bg-iosCardDarkElevated text-gray-800 dark:text-gray-200 font-semibold text-sm active:scale-[0.98] transition">
-          Descargar .txt
+          ${tr('download')}
         </button>
       </div>
     </div>
@@ -306,7 +307,7 @@ function handleCopyExport() {
   const textarea = document.getElementById('export-textarea');
   if (!textarea) return;
   const ok = copyTextToClipboard(textarea.value);
-  showToast(ok ? 'Copiado al portapapeles' : 'No se pudo copiar', ok ? 'success' : 'error');
+  showToast(ok ? tr('copied') : tr('failed'), ok ? 'success' : 'error');
 }
 
 function handleDownloadExport() {
@@ -329,19 +330,15 @@ function downloadFile(content, filename, type = 'text/plain;charset=utf-8') {
 
 function confirmDeleteHistory(recordId) {
   openConfirmModal(
-    'Eliminar registro',
-    'Esta sesión se eliminará permanentemente de tu historial.',
-    'Eliminar',
+    tr('deleteEntry'),
+    tr('forever'),
+    tr('delete'),
     () => {
       state.history = state.history.filter(h => h.id !== recordId);
       saveHistory();
       closeModal();
       renderCurrentTab();
-      showToast('Registro eliminado', 'info');
+      showToast(tr('deleted'), 'info');
     }
   );
 }
-
-// =========================================================================
-// SISTEMA DE MODALES
-// =========================================================================

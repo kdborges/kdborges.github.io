@@ -1,4 +1,4 @@
-# Personalizar Sommet
+# Sommet 1.1 · Personalización
 
 Abre public/proyectos/sommet en VS Code. Guarda los cambios y recarga la web. Para trabajar solo con Sommet puedes servir la carpeta public con Live Server y abrir /proyectos/sommet/. Mantén shared al lado de sommet.
 
@@ -66,3 +66,9 @@ El nombre, la ruta y las descripciones del portfolio se editan en [proyectos.ts]
 Consulta también la [guía de estilos compartidos](../shared/README.md).
 
 El portfolio reutiliza el mismo SVG en la portada y en Proyectos. Si cambias la ruta, actualiza el campo `icono` en `src/data/proyectos.ts`.
+
+## Idiomas · versión 1.1
+
+El botón EN o ES indica el idioma al que puedes cambiar. La preferencia se guarda en sommet_language, fuera de las copias de entrenamiento. Puedes abrir la app con ?lang=en o ?lang=es.
+
+Edita los textos en locales/es.js y locales/en.js con las mismas claves. Usa tr('clave') desde JavaScript o data-text="clave" en HTML. js/i18n.js controla el selector y el formato regional. Los nombres ya guardados se conservan en su idioma original.
