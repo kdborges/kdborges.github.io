@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <radialGradient id="sky" cx=".76" cy=".57" r=".82"><stop stop-color="#ffe4ce"/><stop offset=".23" stop-color="#91c5ff"/><stop offset=".57" stop-color="#2454a0"/><stop offset="1" stop-color="#0a214a"/></radialGradient>
+  <linearGradient id="ice" x2=".3" y2="1"><stop stop-color="#fff5ed"/><stop offset="1" stop-color="#6c9bdf"/></linearGradient>
+ </defs>
+ <rect width="500" height="320" fill="url(#sky)"/>
+ <circle cx="387" cy="93" r="26" fill="#fff9ee"/>
+ <path fill="#688ac0" d="M0 191 132 164 161 173 233 137 264 155 323 164 423 116 446 124 500 91V320H0Z"/>
+ <path fill="#285394" d="M0 200 195 169 225 154 265 142 288 119 304 114 327 84 350 108 365 113 393 146 490 196V320H0Z"/>
+ <path fill="url(#ice)" d="M327 84 350 108 365 113 393 146 460 180 369 153 353 132 365 158 332 123 323 143 332 109 327 99 301 135 283 137 222 173 265 142 288 119 304 114Z"/>
+ <path fill="#12396f" d="M0 154 82 176 122 173 169 198 220 205 311 175 352 176 425 150 469 153 500 134V320H0Z"/>
+ <path fill="#0b244c" d="M0 184Q168 258 334 207L500 171V320H0Z"/>
+ <path fill="#061833" d="M0 204Q200 224 500 281V320H0Z"/>
+</svg>

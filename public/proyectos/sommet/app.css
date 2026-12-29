@@ -1,0 +1,39 @@
+/* Solo Sommet */
+#tab-train { --icon:var(--train-icon) }
+#tab-routines { --icon:var(--routines-icon) }
+#tab-history { --icon:var(--history-icon) }
+.hero {
+  background:#102959 linear-gradient(90deg,#06183388,transparent 76%),var(--cover) center/cover;
+  color:white;
+  padding:26px 24px 22px;
+  border-radius:var(--card-radius);
+}
+.brand { font-size:15px; font-weight:600; letter-spacing:-.03em }
+.hero h2 {
+  font-size:clamp(36px,10vw,48px);
+  font-weight:700;
+  letter-spacing:-.055em;
+  line-height:1;
+  margin:12px 0 64px;
+}
+.hero .primary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 19px;
+  width:100%;
+  min-height:var(--button-height);
+  font-size:var(--button-size);
+  font-weight:600;
+}
+.hero button span {font-size:22px}
+.card div {min-width:0; overflow-wrap:anywhere}
+.card .whitespace-nowrap {white-space:normal}
+#header-title {letter-spacing:-.04em}
+#theme-toggle {background:var(--surface)}
+nav button:not(.text-iosBlue), .text-gray-500 {color:var(--secondary)}
+input[aria-label="Objetivo"]::placeholder {font-size:13px}
+.tab-icon {
+  -webkit-mask:var(--icon) center / contain no-repeat;
+  mask:var(--icon) center / contain no-repeat;
+}

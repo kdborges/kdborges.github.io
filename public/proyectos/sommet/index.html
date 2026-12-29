@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sommet">
+  <title>Sommet - Registro de Entrenamientos</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="utilities.css">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="../shared/components.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="bg-iosBgLight dark:bg-iosBgDark text-gray-900 dark:text-gray-100 antialiased min-h-screen flex flex-col">
+
+  <!-- Barra superior fija estilo iOS -->
+  <header class="sticky top-0 z-30 ios-glass bg-white/80 dark:bg-iosCardDark/80 border-b border-gray-200/70 dark:border-gray-800/80 safe-top">
+    <div class="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/logo.svg" id="brand-logo" width="40" height="40" alt="Sommet">
+        <h1 id="header-title" class="text-xl font-bold tracking-tight">Entrenar</h1>
+      </div>
+
+      <button id="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema"
+        class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-100 dark:bg-iosCardDarkElevated text-gray-700 dark:text-yellow-400 active:scale-95 transition">
+        <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenido principal scrollable -->
+  <main id="app-content" class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-28"></main>
+
+  <!-- Barra de navegación inferior fija -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 ios-glass bg-white/85 dark:bg-iosCardDark/85 border-t border-gray-200/70 dark:border-gray-800/80 safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('train')" id="tab-train"
+        class="flex flex-col items-center justify-center gap-1 text-iosBlue transition active:scale-95">
+        <span class="tab-icon" aria-hidden="true"></span>
+        <span class="text-[11px] font-semibold">Entrenar</span>
+      </button>
+
+      <button onclick="switchTab('routines')" id="tab-routines"
+        class="flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 transition active:scale-95">
+        <span class="tab-icon" aria-hidden="true"></span>
+        <span class="text-[11px] font-semibold">Rutinas</span>
+      </button>
+
+      <button onclick="switchTab('history')" id="tab-history"
+        class="flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500 transition active:scale-95">
+        <span class="tab-icon" aria-hidden="true"></span>
+        <span class="text-[11px] font-semibold">Historial</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Contenedor global de Modales -->
+  <div id="modal-root"></div>
+
+  <!-- Contenedor de Toast flotante -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/workout.js"></script>
+  <script src="js/routines.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

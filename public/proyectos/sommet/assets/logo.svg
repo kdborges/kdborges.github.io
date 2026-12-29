@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Sommet</title>
+  <style>
+    svg { --azul:#174ed7; --naranja:#fb681b; --cielo:#76b8ff; --ambar:#ff944d; --montana:var(--azul); --escalador:var(--naranja) }
+    @media (prefers-color-scheme:dark) { svg { --montana:var(--cielo); --escalador:var(--ambar) } }
+    svg:has(#dark:target) { --montana:var(--cielo); --escalador:var(--ambar) }
+    svg:has(#light:target) { --montana:var(--azul); --escalador:var(--naranja) }
+  </style>
+  <g id="dark"/><g id="light"/>
+  <g fill="none" stroke="var(--escalador)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="89" cy="33" r="5.4" fill="var(--escalador)" stroke="none"/>
+    <path d="M75 43 85 46 94 40 102 43 106 50 M97 54 88 57 88 66 M98 54 98 63 104 73"/>
+    <path d="M93 43 97 53" stroke-width="9"/>
+  </g>
+  <path fill="var(--montana)" d="M5 101 31 58Q32 56 34 57L40 61 62 24Q64 20 66 24L87 69 106 75 124 101Q126 105 122 105H98L86 80 71 72 63 59 67 37 64 32 56 60 67 77 81 85 90 105H7Q3 105 5 101"/>
+</svg>

@@ -10,19 +10,29 @@ const items=featured?proyectos.slice(0,1):proyectos;
  return <div lang={lang}>
  { !featured && <h1>{t('Proyectos','Projects')}.</h1> }
  {items.map(p=><article>
- {featured?<div class="row"><h2>{p.nombre}</h2><a href="#proyectos">{t('Proyectos','Projects')} →</a></div>:<h3>{p.nombre}</h3>}
- <div class={p.nombre==='GymLog'?'feature':'box'}>
+ {featured?<div class="row"><h2>{p.icono && <img class="project-icon" src={p.icono+"#dark"} alt="" width="44" height="44"/>}{p.nombre}</h2><a href="#proyectos">{t('Proyectos','Projects')} →</a></div>:<h3>{p.icono && <img class="project-icon" src={p.icono+"#dark"} alt="" width="44" height="44"/>}{p.nombre}</h3>}
+ <div class={p.ruta==='proyectos/sommet/'?'feature':'box'}>
  <div>
- {p.nombre==='GymLog'&&<><small>{t('Aplicación web','Web app')} · Fitness</small><h2>{t('Serie a serie.','Set by set.')}</h2></>}
+ {p.ruta==='proyectos/sommet/'&&<><small>{t('Aplicación web','Web app')} · Fitness</small><h2>{t('Serie a serie.','Set by set.')}</h2></>}
  <p>{p[lang]}</p>
  <div class="actions">
  <a class="pill primary" href={p.ruta}>{t('Abrir','Open')} {p.nombre} →</a>
  {p.codigo&&<a class="pill" href={p.codigo}>GitHub ↗</a>}
  </div></div>
- {p.nombre==='GymLog'&&<div class="phone" aria-hidden="true"><b>GymLog</b><strong>{t('Rutina','Routine')} A</strong>
+ {p.ruta==='proyectos/sommet/'&&<div class="phone" aria-hidden="true"><b>{p.nombre}</b><strong>{t('Rutina','Routine')} A</strong>
  <div>{t('Prensa de piernas','Leg press')}<br/><span>3 {t('series','sets')} · 10 reps</span><br/>100 kg　105 kg　110 kg</div>
  <div>{t('Press de pecho','Chest press')}<br/><span>3 {t('series','sets')} · 8 reps</span><br/>40 kg　45 kg　45 kg</div></div>}
  </div></article>)}
  </div>
 })}
 </section>
+
+<style>
+  .project-icon {
+    display:inline-block;
+    width:1.16em;
+    height:1.16em;
+    margin-right:.25em;
+    vertical-align:-.19em;
+  }
+</style>

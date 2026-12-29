@@ -15,17 +15,17 @@ import Footer from "../components/Footer.astro";
     content="width=device-width, initial-scale=1"
   /><title>Kayler Borges · Cloud Engineer</title>
 <script is:inline>
-    // Mantener el acceso desde el icono de GymLog instalado en iOS antes del traslado.
+    // Mantener el acceso desde el icono de Sommet instalado en iOS antes del traslado.
     try {
       if (
         navigator.standalone &&
         !location.hash &&
         !location.search &&
         ["history", "routines", "active_workout"].some(
-          (k) => localStorage.getItem("gymlog_" + k + "_v1") !== null,
+          (k) => ["gymlog_", "sommet_"].some(prefix => localStorage.getItem(prefix + k + "_v1") !== null),
         )
       )
-        location.replace("proyectos/gymlog/");
+        location.replace("proyectos/sommet/");
     } catch {}
   </script>
 </head><body>
@@ -63,7 +63,7 @@ import Footer from "../components/Footer.astro";
       $("#theme").ariaLabel = t("Cambiar tema", "Toggle theme");
       $("#lang").textContent = t("EN", "ES");
       $("#lang").ariaLabel = t("Switch to English", "Cambiar a español");
-      $(".down").ariaLabel = t("Ver GymLog","View GymLog");
+      $(".down").ariaLabel = t("Ver Sommet","View Sommet");
       if (navigate) route();
     }
     function closeMenu() {
@@ -82,7 +82,7 @@ import Footer from "../components/Footer.astro";
     };
     function route() {
       const id = ["#perfil","#contacto"].includes(location.hash) ? "inicio" : location.hash.slice(1) || "inicio";
-      $("#catalog").hidden = !["proyectos", "gymlog"].includes(id);
+      $("#catalog").hidden = !["proyectos", "gymlog", "sommet"].includes(id);
       $("#certs").hidden = id !== "certificados";
       home.hidden = !$("#catalog").hidden || !$("#certs").hidden;
       for (const a of document.querySelectorAll("#links a"))
@@ -141,6 +141,9 @@ import Footer from "../components/Footer.astro";
       $("#theme").textContent = document.body.classList.toggle("light")
         ? "☾"
         : "☼";
+      document.querySelectorAll(".project-icon").forEach(icon => {
+        icon.src = icon.src.split("#")[0] + (document.body.classList.contains("light") ? "#light" : "#dark");
+      });
       draw();
     };
     onresize = draw;
