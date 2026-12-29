@@ -3,12 +3,14 @@
 #tab-routines { --icon:var(--routines-icon) }
 #tab-history { --icon:var(--history-icon) }
 .hero {
-  background:#102959 linear-gradient(90deg,#06183388,transparent 76%),var(--cover) center/cover;
+  background-color: #102959;
+  background-image: linear-gradient(90deg, #061833aa, #06183355 65%, transparent), var(--cover, none);
+  background-size: cover;
+  background-position: center;
   color:white;
   padding:26px 24px 22px;
   border-radius:var(--card-radius);
 }
-.brand { font-size:15px; font-weight:600; letter-spacing:-.03em }
 .hero h2 {
   font-size:clamp(36px,10vw,48px);
   font-weight:700;

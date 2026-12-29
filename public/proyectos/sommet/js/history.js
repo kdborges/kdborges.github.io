@@ -121,7 +121,7 @@ function renderHistoryTab(container) {
     <div class="space-y-4">
       <section class="rounded-3xl bg-iosCardLight dark:bg-iosCardDark p-4 shadow-sm">
         <h3 class="font-bold">Copia de seguridad</h3>
-        <p class="mt-1 mb-3 text-xs text-gray-500 dark:text-gray-400">Incluye rutinas, historial, sesión en curso y tema. En iPhone, elige «Guardar en Archivos» para conservar el JSON.</p>
+        <p class="mt-1 mb-3 text-xs text-gray-500 dark:text-gray-400">Incluye rutinas, historial, sesión en curso y tema. Elige «Guardar en Archivos» para conservar el JSON.</p>
         <div class="grid grid-cols-2 gap-2 text-sm font-semibold">
           <button onclick="exportBackup()" class="rounded-xl py-3 primary">Guardar copia</button>
           <button onclick="document.getElementById('backup-file').click()" class="rounded-xl py-3 text-iosBlue border border-iosBlue">Restaurar copia</button>

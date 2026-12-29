@@ -5,7 +5,6 @@ function renderTrainTab(container) {
     container.innerHTML = `
       <div class="space-y-5 mt-2">
         <div class="hero">
-          <p class="brand">Sommet</p>
           <h2>¿Listo para<br>entrenar?</h2>
           <button onclick="openSelectRoutineModal()" class="primary">Iniciar entrenamiento <span aria-hidden="true">→</span></button>
         </div>
