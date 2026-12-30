@@ -7,6 +7,7 @@ Diario personal en español e inglés. La aplicación funciona con HTML, CSS y J
 | Quiero cambiar | Archivo |
 | --- | --- |
 | Icono de la aplicación y del catálogo | logo.svg |
+| Pantalla de inicio en iPhone | apple-touch-icon.png · exporta logo.svg a 136 px centrado sobre fondo #101319 de 180 × 180 px |
 | Colores por estación y tintes claros y oscuros | appearance.css |
 | Paisajes, árboles y preferencias visuales | appearance.js |
 | Tipografía, tarjetas, botones y formularios | theme.css |
