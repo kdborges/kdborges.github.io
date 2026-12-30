@@ -35,3 +35,9 @@ El borrado de ejemplos conserva las entradas personalizadas. Los archivados cuen
 ## Antes de publicar
 
 Prueba en HTTPS o localhost. Espera a que termine la primera carga con conexión antes de probar sin red. Al cambiar JS, CSS o HTML, incrementa la versión de sw.js y actualiza la lista de recursos si añades archivos. Cierra las pestañas anteriores para activar la actualización. La caché puede ser eliminada por el navegador. Comprueba las copias con datos ficticios.
+
+## Primera visita
+
+El botón rojo de la cabecera y la opción de Ajustes abren la misma ventana para quitar los ejemplos. Cuando ya no quedan ejemplos, ambos accesos desaparecen. Puedes gestionar los registros archivados en Ajustes.
+
+[Instrucciones para Codex](AGENTS.md) · [Portfolio](../../../README.md) · [Abrir Saisons](https://kdborges.github.io/proyectos/saisons/)

@@ -65,10 +65,16 @@ El nombre, la ruta y las descripciones del portfolio se editan en [proyectos.ts]
 
 Consulta también la [guía de estilos compartidos](../shared/README.md).
 
-El portfolio reutiliza el mismo SVG en la portada y en Proyectos. Si cambias la ruta, actualiza el campo `icono` en `src/data/proyectos.ts`.
+El catálogo del portfolio reutiliza el mismo SVG. Si cambias la ruta, actualiza el campo `icono` en `src/data/proyectos.ts`.
 
 ## Idiomas · versión 1.1
 
 El botón EN o ES indica el idioma al que puedes cambiar. La preferencia se guarda en sommet_language, fuera de las copias de entrenamiento. Puedes abrir la app con ?lang=en o ?lang=es.
 
 Edita los textos en locales/es.js y locales/en.js con las mismas claves. Usa tr('clave') desde JavaScript o data-text="clave" en HTML. js/i18n.js controla el selector y el formato regional. Los nombres ya guardados se conservan en su idioma original.
+
+## Retomar el mantenimiento
+
+[Instrucciones para Codex](AGENTS.md) · [Portfolio](../../../README.md) · [Abrir Sommet](https://kdborges.github.io/proyectos/sommet/)
+
+Las rutinas, el historial y la sesión en curso se guardan en localStorage. Para cambiar de dispositivo, exporta desde Historial y guarda el JSON fuera del repositorio. Usa un perfil de navegador aparte para probar restauraciones.
