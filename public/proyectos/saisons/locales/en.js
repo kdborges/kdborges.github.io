@@ -1,4 +1,9 @@
 const en = {
+  demoTitle: "Sample data",
+  demoInfo:
+    "We added examples to help you explore Saisons. Deleting them keeps your own entries and any examples you’ve edited.",
+  demoDelete: "Delete sample data",
+  demoKeep: "Keep for now",
   theme: "Settings",
   close: "Close",
   mode: "Theme",

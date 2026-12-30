@@ -1,4 +1,9 @@
 const es = {
+  demoTitle: "Datos de prueba",
+  demoInfo:
+    "Hemos añadido ejemplos para que explores Saisons. Si los borras, conservarás tus registros y los ejemplos que hayas modificado.",
+  demoDelete: "Borrar datos de prueba",
+  demoKeep: "Mantener por ahora",
   theme: "Ajustes",
   close: "Cerrar",
   mode: "Tema",

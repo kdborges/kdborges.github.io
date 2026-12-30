@@ -217,6 +217,7 @@ form.onsubmit = (e) => {
   save();
 };
 function render() {
+  refreshExamples();
   applyAppearance(day);
   const paths = [
     "M3 9h18M7 3v4m10-4v4M3 5h18v16H3z",

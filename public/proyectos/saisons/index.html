@@ -18,6 +18,16 @@
       <strong
         ><img src="logo.svg" width="32" height="32" alt="" />Saisons</strong
       >
+      <button
+        hidden
+        id="demoHint"
+        class="circle"
+        data-label="demoTitle"
+        aria-haspopup="dialog"
+        onclick="showExamples()"
+      >
+        !
+      </button>
       <button class="circle" data-label="theme" onclick="openAppearance()">
         ◐
       </button>
@@ -165,7 +175,7 @@
       Restaurar copia JSON ↑</button
     ><input hidden type="file" accept=".json" onchange="restore(this)" />
     <p id="lastCopy"></p>
-    <button id="examples" class="item" onclick="clearJournal(true)"></button>
+    <button id="examples" class="item" hidden onclick="showExamples()"></button>
     <details>
       <summary>Información y privacidad</summary>
       <p>
@@ -180,6 +190,26 @@
       class="primary save"
       data-text="done"
       onclick="settings.close()"
+    ></button>
+  </dialog>
+  <dialog
+    id="demoDialog"
+    aria-labelledby="demoTitle"
+    aria-describedby="demoInfo"
+  >
+    <h2 id="demoTitle" data-text="demoTitle"></h2>
+    <p id="demoInfo" data-text="demoInfo"></p>
+    <button
+      class="save"
+      id="removeExamples"
+      data-text="demoDelete"
+      onclick="clearJournal(true)"
+    ></button>
+    <button
+      class="link"
+      data-text="demoKeep"
+      autofocus
+      onclick="this.closest('dialog').close()"
     ></button>
   </dialog>
   <script src="locales/es.js"></script>

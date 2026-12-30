@@ -349,3 +349,25 @@ select {
 #settings .item span {
   min-width: 0;
 }
+#demoHint {
+  font-weight: 750;
+  color: #b51e34;
+  background: #fa43561c;
+}
+.dark #demoHint {
+  color: #ff8994;
+  background: #ff546526;
+}
+#demoInfo {
+  margin-top: 12px;
+  line-height: 1.5;
+  font-size: 15px;
+}
+#demoDialog .save {
+  background: #bc263b;
+  color: white;
+}
+#demoDialog .link {
+  width: 100%;
+  padding: 14px 0 4px;
+}

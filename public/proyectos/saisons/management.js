@@ -13,8 +13,8 @@ function upgrade() {
     !a.createdAt &&
     !("demo" in a) &&
     [es.cafe, en.cafe].includes(a.title) &&
-    [es.interview,en.interview].includes(b?.title) &&
-    [es.route,en.route].includes(c?.title)
+    [es.interview, en.interview].includes(b?.title) &&
+    [es.route, en.route].includes(c?.title)
   ) {
     const ago = (n) => key(offset(date(a.date), -n));
     const match = (r, title, n) =>
@@ -52,11 +52,16 @@ function upgrade() {
   }
   for (const r of records()) r.demo ??= false;
 }
-function refreshSettings() {
+function refreshExamples() {
   const count = records().filter(isDemo).length;
-  $("#examples").hidden = !count;
+  $("#demoHint").hidden = $("#examples").hidden = !count;
   $("#examples").textContent =
     tr("Borrar datos de prueba") + " (" + count + ")";
+}
+function showExamples() {
+  if (records().some(isDemo)) $("#demoDialog").showModal();
+}
+function refreshSettings() {
   $("#archives").innerHTML =
     lists
       .map((k) =>
@@ -74,7 +79,10 @@ function refreshSettings() {
     tr("Última exportación") +
     " · " +
     (last
-      ? new Date(last).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })
+      ? new Date(last).toLocaleString(locale, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
       : tr("Ninguna"));
 }
 function unarchive(k, i) {
@@ -82,19 +90,19 @@ function unarchive(k, i) {
   save();
 }
 async function clearJournal(examples) {
-  const names = records()
-    .filter(isDemo)
-    .map((r) => r.title)
-    .join(", ");
-  const message = examples
-    ? tr("¿Borrar estos datos de prueba?") +
-      "\n\n" +
-      names +
-      ("\n\n" + tr("Se conservarán tus registros."))
-    : tr(
+  const dialog = $("#demoDialog");
+  const remove = $("#removeExamples");
+  if (examples) {
+    if (!dialog.open || remove.disabled) return;
+    remove.disabled = true;
+  } else if (
+    !confirm(
+      tr(
         "¿Estás seguro de que quieres borrar todos los datos de Saisons en este navegador? Incluye los archivados y los ajustes. Esta acción no se puede deshacer. Exporta una copia antes si quieres conservarlos.",
-      );
-  if (!confirm(message)) return;
+      ),
+    )
+  )
+    return;
   const next = Object.fromEntries(
     lists.map((k) => [k, examples ? data[k].filter((r) => !isDemo(r)) : []]),
   );
@@ -103,7 +111,10 @@ async function clearJournal(examples) {
   } catch {
     alert(tr("No se pudo completar el borrado. Recarga la página."));
     return;
+  } finally {
+    remove.disabled = false;
   }
+  if (examples) dialog.close();
   localStorage.removeItem(store);
   if (!examples) {
     localStorage.removeItem("saisons_export");

@@ -1,6 +1,6 @@
 // Cambia la versión cuando modifiques los archivos de la app.
 const prefix = "saisons-" + self.registration.scope + "-";
-const version = prefix + "1.0.0";
+const version = prefix + "1.0.1";
 const assets = [
   "./",
   "logo.svg",
