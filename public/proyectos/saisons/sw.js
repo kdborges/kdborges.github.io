@@ -1,10 +1,13 @@
 // Cambia la versión cuando modifiques los archivos de la app.
 const prefix = "saisons-" + self.registration.scope + "-";
-const version = prefix + "1.0.2";
+const version = prefix + "1.0.3";
 const assets = [
   "./",
   "logo.svg",
   "apple-touch-icon.png",
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
   "../shared/base.css",
   "../shared/components.css",
   "appearance.css",
