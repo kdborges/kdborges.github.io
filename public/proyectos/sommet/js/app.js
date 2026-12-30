@@ -44,7 +44,6 @@ function executeConfirmAction() {
 // INICIALIZACIÓN
 // =========================================================================
 window.addEventListener('DOMContentLoaded', () => {
-  migrateGymLog();
   initTheme();
   loadData();
   renderCurrentTab();

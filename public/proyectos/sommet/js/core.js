@@ -314,19 +314,3 @@ function renderCurrentTab() {
     renderHistoryTab(container);
   }
 }
-
-
-// Solo en el primer acceso. Conservamos las claves originales de GymLog.
-function migrateGymLog() {
-  const marker = 'sommet_migrated_v1';
-  if (localStorage.getItem(marker)) return;
-  const legacy = Object.values(STORAGE_KEYS).map(key => key.replace('sommet_', 'gymlog_'));
-  for (const key of Object.keys(localStorage)) {
-    if (!legacy.includes(key) && !key.startsWith('gymlog_routines_v1:unit:')) continue;
-    const target = key.replace('gymlog_', 'sommet_');
-    if (localStorage.getItem(target) === null) {
-      localStorage.setItem(target, localStorage.getItem(key));
-    }
-  }
-  localStorage.setItem(marker, '1');
-}

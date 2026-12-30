@@ -1,4 +1,4 @@
-# Sommet 1.1 · Personalización
+# Sommet 1.2 · Personalización
 
 Abre public/proyectos/sommet en VS Code. Guarda los cambios y recarga la web. Para trabajar solo con Sommet puedes servir la carpeta public con Live Server y abrir /proyectos/sommet/. Mantén shared al lado de sommet.
 
@@ -20,7 +20,9 @@ Para botones morados y redondos cambia estos valores en theme.css dentro de :roo
 
 ## Datos
 
-La primera visita copia las claves gymlog_* de ese navegador a sommet_* y conserva las originales. Los cambios posteriores no se sincronizan con GymLog. Las copias nuevas son de Sommet. También puedes restaurar JSON de GymLog. Guarda una copia antes de cambiar de navegador o de dispositivo.
+Sommet 1.2 exporta copias JSON v2 con rutinas, historial, sesión activa, tema, idioma y unidades de cardio por ejercicio. Al importar una copia v2 se reemplazan esos datos tras confirmar. Las copias JSON v1 de Sommet siguen siendo válidas y conservan el idioma y las preferencias de unidades locales. El TXT es solo para lectura.
+
+Para crear un acceso en iPhone, abre [Sommet](https://kdborges.github.io/proyectos/sommet/) en Safari y usa Compartir → Añadir a pantalla de inicio. Guarda un JSON antes de sustituir un icono y comprueba los datos desde el nuevo acceso.
 
 ## Cambiar el logo
 
@@ -61,15 +63,15 @@ Para cambiar la portada por una foto, guarda `assets/montana.jpg` y modifica la 
 | [js/routines.js](js/routines.js) | Crear, editar y eliminar rutinas |
 | [js/history.js](js/history.js) | Historial, importación y exportación |
 
-El nombre, la ruta y las descripciones del portfolio se editan en [proyectos.ts](../../../src/data/proyectos.ts). La carpeta `../gymlog/` redirige los enlaces antiguos a Sommet.
+El nombre, la ruta y las descripciones del portfolio se editan en [proyectos.ts](../../../src/data/proyectos.ts).
 
 Consulta también la [guía de estilos compartidos](../shared/README.md).
 
 El catálogo del portfolio reutiliza el mismo SVG. Si cambias la ruta, actualiza el campo `icono` en `src/data/proyectos.ts`.
 
-## Idiomas · versión 1.1
+## Idiomas
 
-El botón EN o ES indica el idioma al que puedes cambiar. La preferencia se guarda en sommet_language, fuera de las copias de entrenamiento. Puedes abrir la app con ?lang=en o ?lang=es.
+El botón EN o ES indica el idioma al que puedes cambiar. La preferencia se guarda en `sommet_language`. Puedes abrir la app con ?lang=en o ?lang=es.
 
 Edita los textos en locales/es.js y locales/en.js con las mismas claves. Usa tr('clave') desde JavaScript o data-text="clave" en HTML. js/i18n.js controla el selector y el formato regional. Los nombres ya guardados se conservan en su idioma original.
 

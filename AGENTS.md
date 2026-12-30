@@ -9,9 +9,9 @@
 ## Mapa del repositorio
 
 - Astro y TypeScript en src. Edita el contenido bilingüe en src/data, las vistas en src/components y la navegación en src/pages/index.astro. dist es generado.
-- Diario en [Saisons](public/proyectos/saisons/AGENTS.md), entrenamientos en [Sommet](public/proyectos/sommet/AGENTS.md), CSS común en [shared](public/proyectos/shared/AGENTS.md) y redirección histórica en [GymLog](public/proyectos/gymlog/AGENTS.md).
+- Diario en [Saisons](public/proyectos/saisons/AGENTS.md), entrenamientos en [Sommet](public/proyectos/sommet/AGENTS.md), CSS común en [shared](public/proyectos/shared/AGENTS.md).
 - Mantén las aplicaciones estáticas, ligeras y fáciles de editar. Prioriza JavaScript nativo y estilos separados. Evita añadir dependencias para tareas que resuelve el navegador.
-- Conserva las rutas públicas, los enlaces guardados y el acceso antiguo de iPhone en la raíz. Al cambiar el destacado, revisa el catálogo, la portada, sus imágenes y etiquetas accesibles en ambos idiomas.
+- Conserva las rutas públicas y los enlaces guardados de ambas aplicaciones. Al cambiar el destacado, revisa el catálogo, la portada, sus imágenes y etiquetas accesibles en ambos idiomas.
 
 ## Datos y verificación
 

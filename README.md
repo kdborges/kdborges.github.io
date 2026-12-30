@@ -13,7 +13,6 @@ Para trabajar con Codex, empieza por las [instrucciones generales](AGENTS.md). C
 | Saisons · diario | [README](public/proyectos/saisons/README.md) | [AGENTS](public/proyectos/saisons/AGENTS.md) |
 | Sommet · entrenamiento | [README](public/proyectos/sommet/README.md) | [AGENTS](public/proyectos/sommet/AGENTS.md) |
 | Estilos compartidos | [README](public/proyectos/shared/README.md) | [AGENTS](public/proyectos/shared/AGENTS.md) |
-| Enlaces antiguos de GymLog | [README](public/proyectos/gymlog/README.md) | [AGENTS](public/proyectos/gymlog/AGENTS.md) |
 
 ## Editar el portfolio
 

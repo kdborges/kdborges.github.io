@@ -22,7 +22,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: test -s dist/index.html && cmp public/proyectos/gymlog/index.html dist/proyectos/gymlog/index.html
+      - name: Verify portfolio and app entry points
+        run: |
+          test -s dist/index.html
+          for app in sommet saisons; do
+            cmp "public/proyectos/$app/index.html" "dist/proyectos/$app/index.html"
+          done
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

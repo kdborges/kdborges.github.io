@@ -14,20 +14,6 @@ import Footer from "../components/Footer.astro";
     name="viewport"
     content="width=device-width, initial-scale=1"
   /><title>Kayler Borges · Cloud Engineer</title>
-<script is:inline>
-    // Mantener el acceso desde el icono de Sommet instalado en iOS antes del traslado.
-    try {
-      if (
-        navigator.standalone &&
-        !location.hash &&
-        !location.search &&
-        ["history", "routines", "active_workout"].some(
-          (k) => ["gymlog_", "sommet_"].some(prefix => localStorage.getItem(prefix + k + "_v1") !== null),
-        )
-      )
-        location.replace("proyectos/sommet/");
-    } catch {}
-  </script>
 </head><body>
 <Navbar/>
 <main id="home">
@@ -82,7 +68,7 @@ import Footer from "../components/Footer.astro";
     };
     function route() {
       const id = ["#perfil","#contacto"].includes(location.hash) ? "inicio" : location.hash.slice(1) || "inicio";
-      $("#catalog").hidden = !["proyectos", "gymlog", "sommet"].includes(id);
+      $("#catalog").hidden = !["proyectos", "sommet"].includes(id);
       $("#certs").hidden = id !== "certificados";
       home.hidden = !$("#catalog").hidden || !$("#certs").hidden;
       for (const a of document.querySelectorAll("#links a"))

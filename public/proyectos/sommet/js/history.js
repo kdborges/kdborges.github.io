@@ -18,6 +18,15 @@ function formatWorkoutToPlainText(record, includeRest = true) {
   return `${header}\n${blocks.join('\n')}`;
 }
 
+const unitPrefix = STORAGE_KEYS.ROUTINES + ':unit:';
+
+function savedUnits() {
+  return Object.fromEntries(Object.keys(localStorage)
+    .filter(key => key.startsWith(unitPrefix))
+    .map(key => [key.slice(unitPrefix.length), localStorage.getItem(key)])
+    .filter(([id, unit]) => /^[a-zA-Z0-9_-]+$/.test(id) && ['km', 'mi'].includes(unit)));
+}
+
 function validateBackup(data) {
   const id = v => typeof v === 'string' && /^[a-zA-Z0-9_-]+$/.test(v);
   const date = v => typeof v === 'string' && Number.isFinite(Date.parse(v));
@@ -35,7 +44,10 @@ function validateBackup(data) {
       typeof ex.isTimed === 'boolean' && Array.isArray(ex.sets) && ex.sets.every(series));
   const record = w => workout(w) && date(w.endTime) && typeof w.duration === 'string' && /^(?:< )?[0-9hm in]+$/.test(w.duration);
   const active = data?.activeWorkout;
-  if (!['GymLog','Sommet'].includes(data?.app) || data.version !== 1 || !date(data.createdAt) ||
+  if (data?.app !== 'Sommet' || ![1, 2].includes(data.version) ||
+      (data.version === 2 && (!['es', 'en'].includes(data.language) ||
+        !data.units || typeof data.units !== 'object' || Array.isArray(data.units) ||
+        !Object.entries(data.units).every(([key, unit]) => id(key) && ['km', 'mi'].includes(unit)))) || !date(data.createdAt) ||
       !list(data.routines, routine) || !list(data.history, record) ||
       ![null, 'light', 'dark'].includes(data.theme) ||
       !(active === null || (workout(active) && id(active.routineId) && time(active.lastRestTimestamp) &&
@@ -48,10 +60,12 @@ function validateBackup(data) {
 async function exportBackup() {
   try {
     const data = {
-      app: 'Sommet', version: 1, createdAt: new Date().toISOString(),
+      app: 'Sommet', version: 2, createdAt: new Date().toISOString(),
       routines: JSON.parse(localStorage.getItem(STORAGE_KEYS.ROUTINES) ?? JSON.stringify(DEFAULT_ROUTINES)),
       history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) ?? '[]'),
       activeWorkout: JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_WORKOUT) ?? 'null'),
+      language,
+      units: savedUnits(),
       theme: localStorage.getItem(STORAGE_KEYS.THEME)
     };
     validateBackup(data);
@@ -87,7 +101,8 @@ async function importBackup(input) {
   const summary = new Date(data.createdAt).toLocaleString(locale) + '\n' +
     data.routines.length + ' '+tr('routineCount')+' · ' + data.history.length + ' '+tr('workouts')+'\n' +
     tr('current') + (data.activeWorkout ? tr('yes') : 'no');
-  if (!confirm(summary + '\n\n'+ tr('restoreQuestion'))) return;
+  const prefs = data.version === 2 ? '\n' + tr('restorePreferences') : '';
+  if (!confirm(summary + prefs + '\n\n'+ tr('restoreQuestion'))) return;
 
   const changes = [
     [STORAGE_KEYS.ROUTINES, JSON.stringify(data.routines)],
@@ -95,6 +110,14 @@ async function importBackup(input) {
     [STORAGE_KEYS.ACTIVE_WORKOUT, data.activeWorkout && JSON.stringify(data.activeWorkout)],
     [STORAGE_KEYS.THEME, data.theme]
   ];
+  // Las copias v1 no incluían preferencias. En ese caso mantenemos las locales.
+  if (data.version === 2) {
+    changes.push([preference, data.language]);
+    const units = new Map(Object.entries(data.units));
+    for (const id of new Set([...Object.keys(savedUnits()), ...units.keys()])) {
+      changes.push([unitPrefix + id, units.get(id) ?? null]);
+    }
+  }
   const write = (key, value) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
   const undo = [];
   try {
@@ -112,6 +135,11 @@ async function importBackup(input) {
     }
     alert(tr('space'));
     return;
+  }
+  if (data.version === 2 && requestedLanguage) {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
   }
   alert(tr('restored'));
   location.reload();
