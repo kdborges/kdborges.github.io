@@ -11,14 +11,16 @@ const items=featured?proyectos.slice(0,1):proyectos;
  { !featured && <h1>{t('Proyectos','Projects')}.</h1> }
  {items.map(p=><article>
  {featured?<div class="row"><h2>{p.icono && <img class="project-icon" src={p.icono+"#dark"} alt="" width="44" height="44"/>}{p.nombre}</h2><a href="#proyectos">{t('Proyectos','Projects')} →</a></div>:<h3>{p.icono && <img class="project-icon" src={p.icono+"#dark"} alt="" width="44" height="44"/>}{p.nombre}</h3>}
- <div class={p.ruta==='proyectos/sommet/'?'feature':'box'}>
+ <div class:list={['feature',{seasons:p.nombre==='Saisons'}]}>
  <div>
+ {p.nombre==='Saisons'&&<><small>{t('Diario personal','Personal journal')}</small><h2>{t('Día a día.', 'Day by day.')}</h2></>}
  {p.ruta==='proyectos/sommet/'&&<><small>{t('Aplicación web','Web app')} · Fitness</small><h2>{t('Serie a serie.','Set by set.')}</h2></>}
  <p>{p[lang]}</p>
  <div class="actions">
- <a class="pill primary" href={p.ruta}>{t('Abrir','Open')} {p.nombre} →</a>
+ <a class="pill primary" href={p.ruta+(p.nombre==="Saisons"?"?lang="+lang:"")}>{t('Abrir','Open')} {p.nombre} →</a>
  {p.codigo&&<a class="pill" href={p.codigo}>GitHub ↗</a>}
  </div></div>
+ {p.nombre==='Saisons'&&<img class="phone journal" src={'saisons-'+lang+'.png'} width="780" height="1158" alt="" loading="lazy"/>}
  {p.ruta==='proyectos/sommet/'&&<div class="phone" aria-hidden="true"><b>{p.nombre}</b><strong>{t('Rutina','Routine')} A</strong>
  <div>{t('Prensa de piernas','Leg press')}<br/><span>3 {t('series','sets')} · 10 reps</span><br/>100 kg　105 kg　110 kg</div>
  <div>{t('Press de pecho','Chest press')}<br/><span>3 {t('series','sets')} · 8 reps</span><br/>40 kg　45 kg　45 kg</div></div>}
@@ -28,6 +30,10 @@ const items=featured?proyectos.slice(0,1):proyectos;
 </section>
 
 <style>
+ .feature.seasons{background:radial-gradient(ellipse at 75% 100%,#7a52c3,transparent 58%),#18132b}
+ .phone.journal{height:auto;padding:0;display:block;box-shadow:0 0 0 2px #9697a0,0 0 0 4px #363748,0 0 70px #ae78ff55}
+ 
+  article + article {margin-top:42px;}
   .project-icon {
     display:inline-block;
     width:1.16em;

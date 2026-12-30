@@ -1,0 +1,292 @@
+[data-color="spring"] {
+  --tone: #237359;
+  --bright: #80d9b3;
+  --sky: #c3e7d8;
+  --mist: #fff9dd;
+  --far: #a9cbaa;
+  --mid: #76ac86;
+  --near: #337b66;
+}
+[data-color="summer"] {
+  --tone: #a34309;
+  --bright: #ffb36b;
+  --sky: #ffdb9d;
+  --mist: #fff4d8;
+  --far: #ffc378;
+  --mid: #e8964e;
+  --near: #b85323;
+}
+[data-color="autumn"] {
+  --tone: #a63f29;
+  --bright: #ffab8b;
+  --sky: #ffd0b6;
+  --mist: #ffefd6;
+  --far: #e8a077;
+  --mid: #c56b4a;
+  --near: #863732;
+}
+[data-color="winter"] {
+  --tone: #2360a4;
+  --bright: #94caff;
+  --sky: #bcdffe;
+  --mist: #f7fbff;
+  --far: #92b9de;
+  --mid: #5b94c5;
+  --near: #285982;
+}
+[data-color="violet"] {
+  --tone: #6845c0;
+  --bright: #c1a8ff;
+  --sky: #dbceff;
+  --mist: #fff0eb;
+  --far: #b3a4da;
+  --mid: #8973c1;
+  --near: #584094;
+}
+body[data-color] {
+  --primary: var(--tone);
+  --ink: #17273a;
+  /* Intensidad del color estacional en modo claro */
+  --background: color-mix(in srgb, var(--sky) 34%, #f8f8f6);
+  --surface: color-mix(in srgb, var(--sky) 15%, #fffefa);
+  --field: color-mix(in srgb, var(--sky) 34%, #f7f7f8);
+  --secondary: #5d6472;
+  --text: #19202c;
+}
+body.dark[data-color] {
+  --primary: var(--bright);
+  /* Intensidad del tinte oscuro. Usa 0% para un gris neutro. */
+  --dark-tint: 7%;
+  --dark-card-tint: 11%;
+  --background: color-mix(in srgb, var(--bright) var(--dark-tint), #070709);
+  --surface: color-mix(in srgb, var(--bright) var(--dark-card-tint), #101013);
+  --field: color-mix(in srgb, var(--bright) var(--dark-card-tint), #212125);
+  --text: #fafafa;
+  --secondary: #bec6d1;
+}
+header {
+  margin-bottom: 20px;
+}
+.scenery,
+#sample {
+  position: relative;
+  overflow: hidden;
+  height: clamp(137px, 35vw, 164px);
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  color: var(--ink);
+}
+.land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scenery .row {
+  position: relative;
+  padding: 13px 15px;
+  gap: 4px;
+}
+.scenery button {
+  background: color-mix(in srgb, var(--mist) 83%, transparent);
+  color: #162636;
+  border-radius: 20px;
+  min-width: 32px;
+  height: 32px;
+  line-height: 28px;
+}
+.scenery .link {
+  padding: 0 10px;
+}
+.scenery + .calendar {
+  margin-top: 0;
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
+}
+.stamp {
+  margin: 21px 2px 0;
+}
+.stamp h2 {
+  font-size: 16px;
+  color: var(--secondary);
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+
+.chosen i {
+  background: currentColor;
+}
+.summary {
+  background: linear-gradient(123deg, var(--near), var(--tone) 65%, var(--mid));
+}
+#settings {
+  padding: 20px;
+  max-height: 92dvh;
+}
+#settings h3 {
+  margin: 19px 0 10px;
+  font-size: 14px;
+}
+#sample {
+  margin-top: 14px;
+  border-radius: 16px;
+  height: 94px;
+}
+#sample b {
+  position: absolute;
+  left: 15px;
+  top: 17px;
+  font-size: 18px;
+}
+#mode,
+#palette {
+  display: flex;
+  gap: 5px;
+}
+#mode {
+  background: var(--field);
+  padding: 4px;
+  border-radius: 13px;
+}
+#mode button {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 14px;
+}
+#settings [aria-pressed="true"] {
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: 0 2px 5px #0001;
+  border-radius: 10px;
+}
+#palette {
+  flex-wrap: wrap;
+}
+#palette button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  font-size: 11px;
+  color: var(--secondary);
+}
+#palette span {
+  display: block;
+  width: 30px;
+  height: 30px;
+  background: var(--mid);
+  border-radius: 100%;
+}
+#palette button:first-child {
+  flex-basis: 100%;
+  background: var(--field);
+  font-size: 14px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  padding: 11px;
+}
+#palette [aria-pressed="true"] {
+  outline: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+#settings .save {
+  margin-top: 10px;
+}
+@media (max-width: 365px) {
+  #palette {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #palette button:first-child {
+    grid-column: 1/-1;
+  }
+}
+.scenery button {
+  margin-top: 12px;
+}
+.scenery button.month {
+  text-align: left;
+}
+.scenery button.month {
+  background: none;
+  height: auto;
+  line-height: 1.1;
+  border-radius: 0;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+.month small {
+  color: inherit;
+  display: block;
+  font-size: clamp(15px, 4.6vw, 20px);
+  letter-spacing: -0.4px;
+  font-weight: 600;
+  line-height: 30px;
+  margin: 0;
+}
+.scenery .row {
+  align-items: flex-start;
+  padding-top: 10px;
+}
+.month .selected-day {
+  display: block;
+  font-size: clamp(25px, 7.4vw, 32px);
+  font-weight: 750;
+  letter-spacing: -1.1px;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+.scenery .land {
+  top: 0;
+  height: 100%;
+}
+.scenery .land .birds {
+  transform: translate(25px, 6px);
+}
+@media (max-width: 365px) {
+  .scenery .link {
+    padding: 0 6px;
+  }
+  .scenery .row {
+    padding-inline: 11px;
+  }
+  .scenery .arrow {
+    min-width: 27px;
+    width: 27px;
+  }
+}
+
+.amountEdit {
+  flex: none;
+  max-width: 28%;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.habitline .item {
+  min-width: 0;
+}
+.habitline .check {
+  flex-shrink: 0;
+}
+#example {
+  margin-top: 7px;
+  line-height: 1.45;
+}
+.calendar {
+  touch-action: pan-y pinch-zoom;
+}
+@media (max-width: 380px) {
+  .habitline {
+    gap: 6px;
+  }
+  .habitline .item {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .habitline .more {
+    padding: 6px 0;
+    min-width: 28px;
+  }
+}
+html[lang="en"] .scenery .birds {display:none}

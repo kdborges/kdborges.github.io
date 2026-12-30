@@ -1,0 +1,19 @@
+#story{display:none}
+@page{size:A4;margin:15mm}
+@media print{
+ body:has(#story)>:not(#story){display:none!important}
+ body:has(#story){max-width:none;padding:0;margin:0;background:white;color-scheme:light}
+ #story{display:block;color:#182940;font:11pt/1.35 Arial,sans-serif;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .cover{position:relative;height:51mm;overflow:hidden;border-radius:6mm}
+ .cover>div{position:relative;padding:9mm;font-weight:bold}
+ #story h1{font-size:32pt;margin-top:2mm}
+ .stats{display:flex;justify-content:space-between;padding:6mm 2mm;font-size:10pt;color:#48576a}
+ .stats strong{font-size:24pt;color:var(--tone)}
+ #story h2{break-after:avoid;margin:6mm 0 0;padding-bottom:2mm;border-bottom:1.5pt solid var(--mid);font-size:15pt}
+ .record{break-inside:avoid;display:grid;grid-template-columns:55% 1fr;gap:4mm;padding:3mm 0;border-bottom:1px solid #dee4eb}
+ .record b{text-align:right;font-size:10pt;color:var(--tone)}
+ #story small{display:block;color:#526177;margin-top:1mm}
+ .meter{height:5px;border-radius:5px;background:#e8eef4;margin-top:2mm}
+ .meter div{height:100%;background:var(--tone);border-radius:5px}
+ #story footer{font-size:9pt;text-align:right;color:#536379;margin-top:8mm}
+}

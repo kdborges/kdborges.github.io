@@ -9,6 +9,13 @@ export const proyectos: {
   en: string;
 }[] = [
   {
+    nombre: "Saisons",
+    icono: "proyectos/saisons/logo.svg",
+    ruta: "proyectos/saisons/",
+    es: "Un diario para tus hábitos, metas y recuerdos. Recorre el calendario y guarda un resumen de tu año en PDF.",
+    en: "A journal for your habits, goals and memories. Browse the calendar and save your year in review as a PDF.",
+  },
+  {
     nombre: "Sommet",
     icono: "proyectos/sommet/assets/logo.svg",
     ruta: "proyectos/sommet/",

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>Saisons</title
+  ><link rel="icon" href="logo.svg" />
+  <link rel="stylesheet" href="../shared/base.css" /><link
+    rel="stylesheet"
+    href="../shared/components.css"
+  /><link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="appearance.css" />
+  <link rel="stylesheet" href="insights.css" />
+  <link rel="stylesheet" href="report.css" />
+  <header>
+    <div class="row">
+      <strong
+        ><img src="logo.svg" width="32" height="32" alt="" />Saisons</strong
+      >
+      <button class="circle" data-label="theme" onclick="openAppearance()">
+        ◐
+      </button>
+      <button class="circle primary" data-label="add" onclick="edit()">
+        ＋
+      </button>
+    </div>
+  </header>
+  <main></main>
+  <nav></nav>
+  <dialog>
+    <form>
+      <div class="row">
+        <h2><span data-text="newEntry"></span></h2>
+        <button
+          class="circle"
+          type="button"
+          onclick="this.closest('dialog').close()"
+        >
+          ×
+        </button>
+      </div>
+      <label
+        ><span data-text="type"></span
+        ><select name="kind">
+          <option value="moment" data-text="moment"></option>
+          <option value="habit" data-text="habit"></option>
+          <option value="goal" data-text="goal"></option></select
+      ></label>
+      <label
+        ><span data-text="name"></span
+        ><input name="title" maxlength="80" required data-hint="titleHint"
+      /></label>
+      <label
+        ><span data-text="date"></span><input type="date" name="date" required
+      /></label>
+      <label id="feel"
+        ><span data-text="feel"></span
+        ><select name="mood">
+          <option value="none" data-text="none"></option>
+          <option value="happy" data-text="happy"></option>
+          <option value="calm" data-text="calm"></option>
+          <option value="hope" data-text="hope"></option>
+          <option value="sad" data-text="sad"></option>
+          <option value="frustrated" data-text="frustrated"></option></select
+      ></label>
+      <div id="frequency" hidden>
+        <label
+          >Frecuencia<select name="weekly">
+            <option value="0">Libre · cuando quieras</option>
+            <option value="1">1 día por semana</option>
+            <option value="2">2 días por semana</option>
+            <option value="3">3 días por semana</option>
+            <option value="4">4 días por semana</option>
+            <option value="5">5 días por semana</option>
+            <option value="6">6 días por semana</option>
+            <option value="7">7 días por semana</option>
+          </select></label
+        >
+        <details>
+          <summary>Cantidad por día · opcional</summary>
+          <input
+            type="number"
+            step="0.01"
+            min="0.01"
+            name="quantity"
+            placeholder="Ej. 15"
+          />
+          <div id="habitUnits"></div>
+        </details>
+      </div>
+      <div id="momentExtra">
+        <label
+          >Estado<select name="status" onchange="momentFields()">
+            <option value="done">Realizado</option>
+            <option value="pending">Pendiente</option>
+            <option value="cancelled">Cancelado</option>
+          </select></label
+        ><label>Nota opcional<input name="note" maxlength="400" /></label>
+      </div>
+      <div id="amount">
+        <label
+          >¿Cómo quieres medir la meta?<select
+            name="method"
+            onchange="goalFields()"
+          >
+            <option value="sum">Sumar las cantidades</option>
+            <option value="best">Contar solo el intento más alto</option>
+            <option value="simple">Marcar como conseguida</option>
+          </select></label
+        >
+        <p id="example"></p>
+        <div id="numbers">
+          <label
+            ><span data-text="limit"></span
+            ><input
+              name="limit"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value="1"
+              required /></label
+          ><label><span data-text="unit"></span></label>
+          <div id="goalUnits"></div>
+        </div>
+        <label
+          >Fecha límite · opcional<input type="date" name="deadline"
+        /></label>
+      </div>
+      <button class="primary save"><span data-text="save"></span></button>
+      <div id="actions"></div>
+    </form>
+  </dialog>
+  <dialog id="settings" aria-labelledby="prefs-title">
+    <div class="row">
+      <h2 id="prefs-title" data-text="theme"></h2>
+      <button class="circle" data-label="close" onclick="settings.close()">
+        ×
+      </button>
+    </div>
+    <details open>
+      <summary>Apariencia</summary>
+      <div id="sample"></div>
+      <h3 data-text="mode"></h3>
+      <div id="mode"></div>
+      <h3 data-text="palette"></h3>
+      <div id="palette"></div>
+    </details>
+    <details>
+      <summary>Preferencias</summary>
+      <label
+        >Idioma<select id="language">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+        </select></label
+      >
+    </details>
+    <details>
+      <summary>Archivados</summary>
+      <div id="archives"></div>
+    </details>
+    <h3>Mis datos</h3>
+    <button class="item" onclick="backup()">Exportar copia JSON ↓</button>
+    <button class="item" onclick="this.nextElementSibling.click()">
+      Restaurar copia JSON ↑</button
+    ><input hidden type="file" accept=".json" onchange="restore(this)" />
+    <p id="lastCopy"></p>
+    <button id="examples" class="item" onclick="clearJournal(true)"></button>
+    <details>
+      <summary>Información y privacidad</summary>
+      <p>
+        Saisons 1.0 · Tu diario se guarda en este navegador. Exporta una copia
+        antes de cambiar de dispositivo o borrar datos.
+      </p>
+    </details>
+    <button class="item danger" onclick="clearJournal(false)">
+      Borrar todos los datos
+    </button>
+    <button
+      class="primary save"
+      data-text="done"
+      onclick="settings.close()"
+    ></button>
+  </dialog>
+  <script src="locales/es.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="i18n.js"></script>
+  <script src="appearance.js"></script>
+  <script src="storage.js"></script>
+  <script src="tracking.js"></script>
+  <script src="report.js"></script>
+  <script src="management.js"></script>
+  <script src="journal.js"></script>
+  <script src="insights.js"></script>
+  <script src="app.js"></script>
+</html>
