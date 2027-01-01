@@ -119,7 +119,7 @@ function section(title, body, right = "") {
 }
 function toggle(i) {
   const h = data.habits[i];
-  if (day > today || day < h.date) return;
+  if (day > today || !habitOnDate(h, day)) return;
   h.demo = false;
   h.checks = h.checks.includes(day)
     ? h.checks.filter((k) => k !== day)
@@ -259,8 +259,8 @@ function render() {
     day: "numeric",
     month: "long",
   });
-  const active = data.habits.filter(
-      (h) => !h.archived && (h.date <= day || tab === 2),
+  const active = data.habits.filter((h) =>
+      tab === 2 ? !h.archived : habitOnDate(h, day),
     ),
     done = active.filter((h) => h.checks.includes(day)).length;
   const habits = section(
@@ -268,7 +268,7 @@ function render() {
     active
       .map((h) => {
         const on = h.checks.includes(day);
-        return `<div class="habitline"><button class="item" aria-pressed="${on}" ${day > today || day < h.date ? "disabled" : ""} onclick="toggle(${data.habits.indexOf(h)})"><b class="check ${on ? "done" : ""}">${on ? "✓" : ""}</b><span>${esc(h.title)}${weeklyLabel(h)}</span></button>${amountButton(h, data.habits.indexOf(h), on)}${tab === 2 ? `<button class="link" onclick="historyDays(${data.habits.indexOf(h)})">${tr("Días ›")}</button><button class="more" aria-label="${tr("Editar hábito")}" onclick="manage('habits',${data.habits.indexOf(h)})">•••</button>` : ""}</div>`;
+        return `<div class="habitline"><button class="item" aria-pressed="${on}" ${day > today || day < h.date ? "disabled" : ""} onclick="toggle(${data.habits.indexOf(h)})"><b class="check ${on ? "done" : ""}">${on ? "✓" : ""}</b><span>${esc(h.title)}${h.archived ? "<small>" + endLabel(h) + "</small>" : weeklyLabel(h)}</span></button>${amountButton(h, data.habits.indexOf(h), on)}${tab === 2 ? `<button class="link" onclick="historyDays(${data.habits.indexOf(h)})">${tr("Días ›")}</button><button class="more" aria-label="${tr("Editar hábito")}" onclick="manage('habits',${data.habits.indexOf(h)})">•••</button>` : ""}</div>`;
       })
       .join(""),
     `<small>${t("ratio", { done, total: active.length })}</small>`,

@@ -2,7 +2,8 @@
 const units = [
   tr("libros"),
   "€",
-  "kg", "km",
+  "kg",
+  "km",
   "min",
   tr("horas"),
   tr("páginas"),
@@ -14,6 +15,20 @@ function unitPicker(id) {
 function custom(s) {
   const x = s.nextElementSibling;
   x.hidden = x.disabled = s.value !== "other";
+}
+// También sirve para hábitos archivados antes de introducir Finalizar.
+function lastCheck(h) {
+  return h.checks.reduce((last, k) => (k > last ? k : last), "");
+}
+function habitOnDate(h, k) {
+  if (h.checks.includes(k)) return true;
+  if (k < h.date || (h.archived && k > lastCheck(h))) return false;
+  return !h.breaks?.some(([after, resumed]) => k > after && k < resumed);
+}
+function endLabel(h) {
+  if (!h.archived) return "";
+  const end = lastCheck(h);
+  return tr("Finalizado") + (end ? " · " + prettyDay(end) : "");
 }
 function weeklyLabel(h) {
   if (!h.weekly) return "";
@@ -28,7 +43,7 @@ document.body.append(panel);
 function historyDays(i) {
   const h = data.habits[i],
     marked = new Set(h.checks);
-  let month = date(day);
+  let month = date((h.archived && lastCheck(h)) || day);
   month.setDate(1);
   function draw() {
     const first = (month.getDay() + 6) % 7;
@@ -129,7 +144,7 @@ function recap(include) {
       .map((h, i) => {
         const n = h.checks.filter(include).length;
         if (!n && !include(h.date)) return "";
-        return `<button class="item" onclick="historyDays(${i})"><span>${esc(h.title)}<small>${tr("Desde el")} ${format(date(h.date), { dateStyle: "medium" })}${h.createdAt ? " · " + tr("Creado el") + " " + format(new Date(h.createdAt), { dateStyle: "medium" }) : ""}</small><small>${streak(h, include)}</small></span><b>${n} ${n === 1 ? tr("día") : tr("días")}${totalAmount(h, include) ? "<small>" + totalAmount(h, include) + "</small>" : ""}</b></button>`;
+        return `<button class="item" onclick="historyDays(${i})"><span>${esc(h.title)}<small>${tr("Desde el")} ${format(date(h.date), { dateStyle: "medium" })}${h.archived ? " · " + endLabel(h) : ""}${h.createdAt ? " · " + tr("Creado el") + " " + format(new Date(h.createdAt), { dateStyle: "medium" }) : ""}</small><small>${streak(h, include)}</small></span><b>${n} ${n === 1 ? tr("día") : tr("días")}${totalAmount(h, include) ? "<small>" + totalAmount(h, include) + "</small>" : ""}</b></button>`;
       })
       .join(""),
   );

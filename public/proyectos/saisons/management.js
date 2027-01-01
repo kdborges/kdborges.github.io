@@ -68,7 +68,7 @@ function refreshSettings() {
         data[k]
           .map((r, i) =>
             r.archived
-              ? `<button class="item" onclick="unarchive('${k}',${i})"><span>${esc(r.title)}<small>${t(k)}</small></span>${tr("Recuperar")}</button>`
+              ? `<button class="item" onclick="unarchive('${k}',${i})"><span>${esc(r.title)}<small>${k === "habits" ? endLabel(r) : t(k)}</small></span>${k === "habits" ? tr("Reactivar") : tr("Recuperar")}</button>`
               : "",
           )
           .join(""),
@@ -86,7 +86,16 @@ function refreshSettings() {
       : tr("Ninguna"));
 }
 function unarchive(k, i) {
-  data[k][i].archived = false;
+  const r = data[k][i];
+  if (k === "habits" && r.archived) {
+    const end = lastCheck(r);
+    if (!end) {
+      r.date = today;
+      r.base = today;
+      r.breaks = [];
+    } else if (end < today) (r.breaks ??= []).push([end, today]);
+  }
+  r.archived = false;
   save();
 }
 async function clearJournal(examples) {
@@ -179,7 +188,7 @@ function manage(k, i) {
     (!r.current && !r.source && r.log?.length
       ? `<details><summary>${tr("Corregir progreso")} (${r.log.length})</summary>${r.log.map((x, j) => `<button type="button" class="item" onclick="modal.close();progress(${i},${j})"><span>${num(x.n)} ${esc(r.unit)} · ${esc(x.note || "")}<small>${format(date(x.date), { dateStyle: "medium" })}</small></span>${tr("Editar")}</button>`).join("")}</details>`
       : "") +
-    `<button type="button" class="item" onclick="finishEdit(false)">${tr("Archivar")}</button><button type="button" class="item danger" onclick="finishEdit(true)">${tr("Eliminar")}</button>`;
+    `<button type="button" class="item" onclick="finishEdit(false)">${k === "habits" ? tr("Finalizar hábito") : tr("Archivar")}</button><button type="button" class="item danger" onclick="finishEdit(true)">${tr("Eliminar")}</button>`;
   modal.scrollTop = 0;
 }
 function finishEdit(remove) {
@@ -196,6 +205,19 @@ function finishEdit(remove) {
     data[k].splice(i, 1);
     previousState = null;
   } else {
+    if (k === "habits") {
+      const end = lastCheck(r);
+      const message =
+        tr("¿Finalizar el hábito «") +
+        r.title +
+        tr("»?") +
+        (end ? "\n" + tr("Último registro · ") + prettyDay(end) : "") +
+        "\n\n" +
+        tr(
+          "Dejará de aparecer entre tus hábitos activos. Conservarás todos los registros anteriores.",
+        );
+      if (!confirm(message)) return;
+    }
     r.archived = true;
     r.demo = false;
   }

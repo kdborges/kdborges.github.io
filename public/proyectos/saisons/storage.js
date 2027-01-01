@@ -129,6 +129,15 @@ function valid(d) {
         (!h.weekly ||
           (Number.isInteger(h.weekly) && h.weekly > 0 && h.weekly <= 7)) &&
         (!h.base || iso(h.base)) &&
+        (h.breaks == null ||
+          (Array.isArray(h.breaks) &&
+            h.breaks.every(
+              (period) =>
+                Array.isArray(period) &&
+                period.length === 2 &&
+                period.every(iso) &&
+                period[0] < period[1],
+            ))) &&
         (h.quantity == null ||
           h.quantity === 0 ||
           (positive(h.quantity) && text(h.unit))),

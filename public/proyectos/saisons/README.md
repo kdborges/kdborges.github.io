@@ -1,4 +1,4 @@
-# Saisons 1.2
+# Saisons 1.2.1
 
 Diario personal en español e inglés. La aplicación funciona con HTML, CSS y JavaScript. Desde la carpeta public del portfolio ejecuta `python3 -m http.server 8000` y abre http://localhost:8000/proyectos/saisons/. También funciona con el servidor de Astro.
 
@@ -50,3 +50,5 @@ El botón rojo de la cabecera y la opción de Ajustes abren la misma ventana par
 En Metas → Seguimientos puedes registrar valores diarios con objetivo opcional. En euros se permiten varios movimientos y correcciones de saldo. Un seguimiento sigue activo tras alcanzar su objetivo. Las metas completadas se pueden ampliar conservando el hito anterior. Una meta acumulativa admite un hábito compatible. Desvincular elimina sus aportaciones calculadas y conserva las marcas del hábito. Las nuevas exportaciones usan v3.
 
 En Mi año y Mi historia cada tarjeta abre su detalle. Cada mes puede abrirse, ampliarse o cerrarse de forma independiente. El PDF incluye el periodo completo. Las copias JSON están en Ajustes. Los recuerdos usan el día elegido en Inicio y la cuenta atrás se muestra en Hoy.
+
+En Hábitos → ••• → Finalizar hábito, el último día marcado cierra el periodo. Los hábitos archivados anteriormente siguen esta misma regla. Ajustes → Archivados y finalizados permite reactivar desde hoy. Se conservan las marcas, cantidades y pausas entre periodos. Sin marcas, el hábito finalizado solo se puede recuperar desde Ajustes.
