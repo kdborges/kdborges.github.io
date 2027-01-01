@@ -21,6 +21,8 @@ function persist(next) {
   });
 }
 function save() {
+  syncLinks();
+  remember();
   if (settings.open) refreshSettings();
   render();
   persist(data).catch(() => {
@@ -58,6 +60,8 @@ async function start() {
       await persist(data);
     }
     upgrade();
+    syncLinks();
+    previousState = structuredClone(data);
     document.body.inert = false;
     render();
   } catch {
@@ -72,7 +76,7 @@ function backup() {
   const a = document.createElement("a");
   a.download = "saisons-" + today + ".json";
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify({ app: "saisons", schemaVersion: 2, data })], {
+    new Blob([JSON.stringify({ app: "saisons", schemaVersion: 3, data })], {
       type: "application/json",
     }),
   );
@@ -131,12 +135,30 @@ function valid(d) {
     ) &&
     d.goals.every(
       (g) =>
-        positive(g.limit) &&
+        (g.current
+          ? Number.isFinite(g.initial) &&
+            (g.limit === null || Number.isFinite(g.limit))
+          : positive(g.limit)) &&
+        (g.history == null ||
+          (Array.isArray(g.history) &&
+            g.history.every((x) => iso(x.date) && positive(x.limit)))) &&
+        (!g.source ||
+          (typeof g.source === "string" &&
+            typeof g.since === "string" &&
+            !g.current &&
+            d.habits.some(
+              (h) => h.uid === g.source && ratio(h.unit, g.unit),
+            ))) &&
+        (g.current == null || typeof g.current === "boolean") &&
         (!g.deadline || iso(g.deadline)) &&
         text(g.unit) &&
         Array.isArray(g.log) &&
         g.log.every(
-          (l) => iso(l.date) && positive(l.n) && (!l.note || text(l.note)),
+          (l) =>
+            iso(l.date) &&
+            (l.delta == null || Number.isFinite(l.delta)) &&
+            (g.current ? Number.isFinite(l.n) : positive(l.n)) &&
+            (!l.note || text(l.note)),
         ),
     )
   );
@@ -150,7 +172,7 @@ async function restore(input) {
       d = copy.data;
     if (
       copy.app !== "saisons" ||
-      ![1, 2].includes(copy.schemaVersion) ||
+      ![1, 2, 3].includes(copy.schemaVersion) ||
       !valid(d)
     )
       throw Error();

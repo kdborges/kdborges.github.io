@@ -14,6 +14,7 @@ function printStory() {
       g.date <= until &&
       (allYears ||
         includes(g.date) ||
+        g.current ||
         g.log.some((l) => includes(l.date)) ||
         sum(g, year - 1 + "-12-31") < g.limit),
   );
@@ -34,6 +35,7 @@ function printStory() {
   const targets = goals
     .map((g) => {
       const n = sum(g, until);
+      if (g.current) return row(esc(g.title), summaryValue(g, until));
       if (g.simple)
         return row(esc(g.title), n ? tr("Conseguida") : tr("Pendiente"));
       const notes = g.log
@@ -42,7 +44,7 @@ function printStory() {
         .join(" · ");
       return row(
         esc(g.title) + (notes ? "<small>" + notes + "</small>" : ""),
-        `${num(n)} / ${num(g.limit)} ${esc(g.unit)}<div class="meter"><div style="width:${Math.min(100, (n / g.limit) * 100)}%"></div></div>`,
+        `${isHours(g.unit) ? durationText(n) : num(n)} / ${num(g.limit)} ${esc(g.unit)}<div class="meter"><div style="width:${Math.min(100, (n / g.limit) * 100)}%"></div></div>`,
       );
     })
     .join("");

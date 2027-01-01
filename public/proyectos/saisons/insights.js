@@ -52,6 +52,21 @@ function milestones() {
         });
   }
   for (const g of data.goals) {
+    for (const h of g.history || [])
+      rows.push({
+        date: h.date,
+        title: g.title + " · " + num(h.limit) + " " + g.unit,
+      });
+    if (g.current) {
+      const x = hit(g);
+      if (x)
+        rows.push({
+          date: x.date,
+          title: tr("Objetivo alcanzado · ") + g.title,
+          tracking: true,
+        });
+      continue;
+    }
     let n = 0;
     for (const x of [...g.log].sort((a, b) => a.date.localeCompare(b.date))) {
       n = g.best ? Math.max(n, x.n) : Math.round((n + x.n) * 1e8) / 1e8;
@@ -81,14 +96,6 @@ function links(rows) {
         `<button class="item" onclick="openDay('${x.date}')"><span>${esc(x.title)}<small>${prettyDay(x.date)}</small></span>›</button>`,
     )
     .join("");
-}
-function memories() {
-  if (day !== today) return "";
-  const rows = [
-    ...data.moments.filter((m) => finished(m) && !m.archived),
-    ...milestones().filter((x) => x.goal),
-  ].filter((x) => x.date < today && x.date.slice(4) === today.slice(4));
-  return rows.length ? section(tr("Tal día como hoy"), links(rows)) : "";
 }
 function activity(include) {
   const days = new Map();
@@ -168,7 +175,7 @@ function review(include) {
         )) +
     recap(include) +
     section(tr("Hitos"), links(highlights)) +
-    (mood ? section(tr("Cómo te sentiste"), mood) : "") +
+    (mood ? section(tr("Momentos por estado de ánimo"), mood) : "") +
     section(tr("Momentos"), links(moments))
   );
 }

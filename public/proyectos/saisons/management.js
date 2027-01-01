@@ -117,6 +117,7 @@ async function clearJournal(examples) {
   if (examples) dialog.close();
   localStorage.removeItem(store);
   if (!examples) {
+    localStorage.removeItem("saisons_memories");
     localStorage.removeItem("saisons_export");
     localStorage.removeItem("saisons_lang");
     history.replaceState(null, "", location.pathname);
@@ -124,6 +125,8 @@ async function clearJournal(examples) {
     location.reload();
     return;
   }
+  $("#undoTrackingUI").hidden = true;
+  previousState = structuredClone(next);
   data = next;
   render();
 }
@@ -137,7 +140,7 @@ function manage(k, i) {
     tr("Editar") +
     " " +
     { habits: tr("hábito"), goals: tr("meta"), moments: tr("momento") }[k];
-  f.kind.value = k.slice(0, -1);
+  f.kind.value = r.current ? "track" : k.slice(0, -1);
   f.kind.closest("label").hidden = true;
   f.title.value = r.title;
   f.date.value = r.base || r.date;
@@ -158,14 +161,22 @@ function manage(k, i) {
       f.quantity.value = r.quantity || "";
       form.querySelector("details").open = !!r.quantity;
     } else {
-      f.limit.value = r.limit;
-      f.method.value = r.simple ? "simple" : r.best ? "best" : "sum";
+      f.limit.value = r.limit ?? "";
+      f.initial.value = r.initial ?? "";
+      f.method.value = r.current
+        ? "current"
+        : r.simple
+          ? "simple"
+          : r.best
+            ? "best"
+            : "sum";
       f.deadline.value = r.deadline || "";
       goalFields();
     }
   }
+  linkFields();
   $("#actions").innerHTML =
-    (r.log?.length
+    (!r.current && !r.source && r.log?.length
       ? `<details><summary>${tr("Corregir progreso")} (${r.log.length})</summary>${r.log.map((x, j) => `<button type="button" class="item" onclick="modal.close();progress(${i},${j})"><span>${num(x.n)} ${esc(r.unit)} · ${esc(x.note || "")}<small>${format(date(x.date), { dateStyle: "medium" })}</small></span>${tr("Editar")}</button>`).join("")}</details>`
       : "") +
     `<button type="button" class="item" onclick="finishEdit(false)">${tr("Archivar")}</button><button type="button" class="item danger" onclick="finishEdit(true)">${tr("Eliminar")}</button>`;
@@ -183,6 +194,7 @@ function finishEdit(remove) {
     )
       return;
     data[k].splice(i, 1);
+    previousState = null;
   } else {
     r.archived = true;
     r.demo = false;
@@ -243,6 +255,7 @@ function updateRecord(o) {
     r.mood = o.mood;
     day = o.date;
   }
+  attach(o, r);
   modal.close();
   save();
 }

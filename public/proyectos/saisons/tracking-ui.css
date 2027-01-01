@@ -1,0 +1,125 @@
+.segs {
+  display: flex;
+  padding: 4px;
+  background: var(--field);
+  border-radius: 15px;
+  margin: 12px 0;
+  gap: 2px;
+}
+.segs button {
+  flex: 1;
+  padding: 9px 2px;
+  font-size: 13px;
+  border-radius: 11px;
+  color: var(--secondary);
+}
+.segs .chosen {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: bold;
+}
+#trackingDialog {
+  max-width: min(100%, 480px);
+  width: 100%;
+  padding: 20px;
+  max-height: 91dvh;
+  overflow: auto;
+}
+#trackingDialog h2 {
+  margin: 14px 0;
+}
+#trackingDialog .card {
+  padding: 14px;
+  background: var(--background);
+}
+#trackingDialog .item {
+  padding: 13px 0;
+}
+#trackingDialog svg {
+  width: 100%;
+  touch-action: pan-y;
+  color: var(--primary);
+  display: block;
+}
+#trackingDialog svg text {
+  font: 12px Arial;
+  fill: var(--secondary);
+}
+#trackingDialog strong {
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+#trackingDialog .row {
+  justify-content: space-between;
+}
+.goalName {
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  padding: 0;
+}
+.goalName small,
+#trackingDialog small,
+.soon small {
+  display: block;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.goalName progress,
+#trackingDialog progress {
+  width: 100%;
+  display: block;
+  margin: 7px 0;
+}
+.soon {
+  margin-top: 12px;
+}
+#undoTrackingUI {
+  position: fixed;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--background);
+  white-space: nowrap;
+  padding: 14px 22px;
+  z-index: 100;
+  border-radius: 24px;
+  box-shadow: 0 6px 25px #0002;
+}
+#undoTrackingUI button {
+  font-weight: bold;
+  color: inherit;
+  margin-left: 20px;
+}
+.good {
+  color: #14714e;
+}
+.dark .good {
+  color: #8edbc3;
+}
+.cash {
+  flex: 1;
+  background: var(--field);
+  color: var(--primary);
+  padding: 14px 0;
+  border-radius: 14px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.cash.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.adjust {
+  display: block;
+  margin: 10px auto;
+}
+#undoTrackingUI {
+  font-size: 14px;
+  padding: 13px;
+}
+#undoTrackingUI button {
+  margin-left: 10px;
+}

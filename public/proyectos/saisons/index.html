@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   />
-  <title>Saisons</title
+  <link rel="stylesheet" href="tracking-ui.css" /><title>Saisons</title
   ><link rel="icon" href="logo.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -57,8 +57,10 @@
         ><select name="kind">
           <option value="moment" data-text="moment"></option>
           <option value="habit" data-text="habit"></option>
-          <option value="goal" data-text="goal"></option></select
-      ></label>
+          <option value="goal" data-text="goal"></option>
+          <option value="track">Seguimiento</option>
+        </select></label
+      >
       <label
         ><span data-text="name"></span
         ><input name="title" maxlength="80" required data-hint="titleHint"
@@ -118,11 +120,15 @@
           >
             <option value="sum">Sumar las cantidades</option>
             <option value="best">Contar solo el intento más alto</option>
+            <option hidden value="current">Valor actual</option>
             <option value="simple">Marcar como conseguida</option>
           </select></label
         >
         <p id="example"></p>
         <div id="numbers">
+          <label id="baseInput" hidden
+            >Valor inicial<input name="initial" type="number" step="any"
+          /></label>
           <label
             ><span data-text="limit"></span
             ><input
@@ -160,6 +166,7 @@
     </details>
     <details>
       <summary>Preferencias</summary>
+      <button class="item" id="memoToggle"></button>
       <label
         >Idioma<select id="language">
           <option value="es">Español</option>
@@ -224,5 +231,6 @@
   <script src="management.js"></script>
   <script src="journal.js"></script>
   <script src="insights.js"></script>
+  <script src="tracking-ui.js"></script>
   <script src="app.js"></script>
 </html>

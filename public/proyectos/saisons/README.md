@@ -1,4 +1,4 @@
-# Saisons 1.0
+# Saisons 1.1
 
 Diario personal en español e inglés. La aplicación funciona con HTML, CSS y JavaScript. Desde la carpeta public del portfolio ejecuta `python3 -m http.server 8000` y abre http://localhost:8000/proyectos/saisons/. También funciona con el servidor de Astro.
 
@@ -19,6 +19,7 @@ Diario personal en español e inglés. La aplicación funciona con HTML, CSS y J
 | Unidades habituales y registro de días | tracking.js |
 | Metas, cantidades por día y acontecimientos futuros | journal.js |
 | Edición, archivo y eliminación | management.js |
+| Seguimientos, gráficas, movimientos en euros, vínculos y ampliaciones | tracking-ui.js y tracking-ui.css |
 | Rachas, mapa y recuerdos | insights.js e insights.css |
 | Resumen imprimible | report.js y report.css |
 | Copias JSON y base de datos | storage.js |
@@ -30,7 +31,7 @@ Para nuevos textos con clave usa t en ambos catálogos. Las frases de interfaz q
 
 Los registros viven en IndexedDB, base saisons. Las preferencias viven en localStorage. Cada navegador y origen tiene sus datos. Los scripts del mismo origen comparten acceso al almacenamiento. No se envían entradas a GitHub ni se sincronizan entre dispositivos. Los archivos JSON contienen texto legible. Guárdalos fuera del repositorio.
 
-Antes de cambiar de dispositivo, URL o navegador, exporta desde Ajustes. Restaurar reemplaza el diario tras confirmar. Se aceptan copias v1 y v2. Los registros antiguos sin cantidades individuales usan el valor que tenían al migrar. El PDF se obtiene desde Mi año mediante el diálogo de impresión y no permite restaurar el diario.
+Antes de cambiar de dispositivo, URL o navegador, exporta desde Ajustes. Restaurar reemplaza el diario tras confirmar. Se aceptan copias v1, v2 y v3. Los registros antiguos sin cantidades individuales usan el valor que tenían al migrar. El PDF se obtiene desde Mi año mediante el diálogo de impresión y no permite restaurar el diario.
 
 El borrado de ejemplos conserva las entradas personalizadas. Los archivados cuentan para las estadísticas. Las semanas se cuentan desde el lunes. Para objetivos de 1 a 6 días por semana la racha mide semanas cumplidas. Los demás hábitos cuentan días seguidos.
 
@@ -43,3 +44,7 @@ Prueba en HTTPS o localhost. Espera a que termine la primera carga con conexión
 El botón rojo de la cabecera y la opción de Ajustes abren la misma ventana para quitar los ejemplos. Cuando ya no quedan ejemplos, ambos accesos desaparecen. Puedes gestionar los registros archivados en Ajustes.
 
 [Instrucciones para Codex](AGENTS.md) · [Portfolio](../../../README.md) · [Abrir Saisons](https://kdborges.github.io/proyectos/saisons/)
+
+## Seguimientos y metas
+
+En Metas → Seguimientos puedes registrar valores diarios con objetivo opcional. En euros se permiten varios movimientos y correcciones de saldo. Un seguimiento sigue activo tras alcanzar su objetivo. Las metas completadas se pueden ampliar conservando el hito anterior. Una meta acumulativa admite un hábito compatible. Desvincular elimina sus aportaciones calculadas y conserva las marcas del hábito. Las nuevas exportaciones usan v3.

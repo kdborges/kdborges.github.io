@@ -4,11 +4,23 @@ function syncAmounts(h) {
     h.checks.map((k) => [k, h.amounts?.[k] ?? (h.quantity || 0)]),
   );
 }
+const isHours = (unit) =>
+  ["h", "hora", "horas", "hour", "hours"].includes(unit?.toLowerCase());
+function durationText(hours) {
+  const minutes = Math.round(hours * 60);
+  const h = Math.floor(minutes / 60),
+    m = minutes % 60;
+  return [h && num(h) + " h", (m || !h) && num(m) + " min"]
+    .filter(Boolean)
+    .join(" ");
+}
 function totalAmount(h, include) {
   const total = h.checks.reduce(
     (n, k) => n + (include(k) ? h.amounts[k] : 0),
     0,
   );
+  if (total && isHours(h.unit)) return durationText(total);
+  if (total >= 60 && h.unit === "min") return durationText(total / 60);
   return total ? [num(total), esc(h.unit || "")].join(" ") : "";
 }
 function amountButton(h, i, on) {
@@ -44,8 +56,11 @@ function goalFields() {
   $("#numbers").hidden = simple;
   $("#numbers")
     .querySelectorAll("input,select")
-    .forEach((el) => (el.disabled = simple || f.kind.value !== "goal"));
-  if (!simple && f.kind.value === "goal") custom(f.unit);
+    .forEach(
+      (el) =>
+        (el.disabled = simple || !["goal", "track"].includes(f.kind.value)),
+    );
+  if (!simple && ["goal", "track"].includes(f.kind.value)) custom(f.unit);
   $("#example").textContent = {
     sum: tr("Si ahorras 30 € y después 20 €, llevas 50 €."),
     best: tr(
@@ -53,6 +68,7 @@ function goalFields() {
     ),
     simple: tr("Para algo que consigues una vez, como sacarte el carnet."),
   }[method];
+  extraFields();
   f.deadline.min = f.date.value;
 }
 function goalSummary(g, n) {
@@ -68,7 +84,7 @@ function goalSummary(g, n) {
       ? n
         ? tr("Completada")
         : tr("Pendiente")
-      : num(n) +
+      : num(isHours(g.unit) ? Math.round(n + 1e-7) : n) +
         (" " + tr("de") + " ") +
         num(g.limit) +
         " " +

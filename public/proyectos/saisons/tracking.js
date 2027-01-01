@@ -2,7 +2,7 @@
 const units = [
   tr("libros"),
   "€",
-  "km",
+  "kg", "km",
   "min",
   tr("horas"),
   tr("páginas"),

@@ -54,6 +54,7 @@ let data = {
     },
   ],
 };
+
 const sum = (g, d) =>
   g.log.reduce(
     (n, x) =>
@@ -135,11 +136,20 @@ function edit() {
   form.querySelector("details").open = false;
   form.elements.date.value = day;
   form.elements.kind.selectedIndex = [0, 2, 1, 0][tab];
+  if (tab === 1 && filterIndex === 3) form.elements.kind.value = "track";
   fields();
   modal.showModal();
 }
 function fields() {
-  const i = form.elements.kind.selectedIndex;
+  const f = form.elements,
+    track = f.kind.value === "track",
+    i = track ? 2 : f.kind.selectedIndex;
+  f.method.parentElement.hidden = track;
+  f.deadline.parentElement.hidden = track;
+  if (track) {
+    if (f.method.value !== "current" && !editing) f.limit.value = "";
+    f.method.value = "current";
+  } else if (f.method.value === "current") f.method.value = "sum";
   $("#feel").hidden = i !== 0;
   $("#amount").hidden = i !== 2;
   $("#frequency").hidden = i !== 1;
@@ -160,6 +170,11 @@ function fields() {
       : i === 2
         ? tr("Fecha de inicio de la meta")
         : tr("Fecha");
+  if (track) {
+    f.date.previousElementSibling.textContent = tr("Fecha de inicio");
+    f.date.max = today;
+    if (f.date.value > today) f.date.value = today;
+  }
   momentFields();
   goalFields();
 }
@@ -171,14 +186,17 @@ form.elements.date.onchange = () => {
 form.onsubmit = (e) => {
   e.preventDefault();
   const o = Object.fromEntries(new FormData(form));
+  if (o.kind === "track") o.kind = "goal";
   if (!o.title.trim()) return;
   if (o.method === "simple") {
     o.limit = 1;
     o.unit = "";
   }
   if (o.kind === "moment" && o.status !== "done") o.mood = "none";
+  if (!checkTrackingUI(o)) return;
   if (editing) return updateRecord(o);
   day = o.date;
+  filterIndex = 0;
   const entry = {
     demo: false,
     createdAt: new Date().toISOString(),
@@ -212,11 +230,16 @@ form.onsubmit = (e) => {
       best: o.method === "best",
       log: [],
     });
-  tab = o.kind === "habit" ? 2 : 0;
+  attach(o, data[o.kind + "s"].at(-1));
+  if (o.method === "current") {
+    filterIndex = 3;
+    tab = 1;
+  } else tab = o.kind === "habit" ? 2 : 0;
   modal.close();
   save();
 };
 function render() {
+  syncLinks();
   refreshExamples();
   applyAppearance(day);
   const paths = [
@@ -250,16 +273,7 @@ function render() {
       .join(""),
     `<small>${t("ratio", { done, total: active.length })}</small>`,
   );
-  const goals = section(
-    t("goals"),
-    data.goals
-      .map((g, i) => {
-        if (g.archived || (g.date > day && tab !== 1)) return "";
-        const n = sum(g, day);
-        return `<div class="item"><span>${esc(g.title)}<small>${goalSummary(g, n)}</small>${g.simple ? "" : `<progress value="${n}" max="${g.limit}"></progress>`}</span>${n >= g.limit ? "✓" : day >= g.date && day <= today && sum(g, "9999-12-31") < g.limit ? `<button class="circle primary" aria-label="${g.simple ? tr("Completar") : t("progress")}" onclick="progress(${i})">${g.simple ? "✓" : "+"}</button>` : ""}<button class="more" aria-label="${tr("Editar meta")}" onclick="manage('goals',${i})">•••</button></div>`;
-      })
-      .join(""),
-  );
+  const goals = goalCards();
   const moments = section(
     t("moments"),
     data.moments
@@ -269,10 +283,10 @@ function render() {
       data.goals
         .flatMap((g) =>
           g.log
-            .filter((x) => x.date === day)
+            .filter((x) => x.date === day && !x.auto)
             .map(
               (x) =>
-                `<div class="item"><i></i>${esc(g.title)} · ${g.simple ? tr("Conseguida") : (g.best ? "" : "+") + num(x.n) + " " + esc(g.unit)} ${esc(x.note || "")}</div>`,
+                `<div class="item"><i></i>${esc(g.title)} · ${g.simple ? tr("Conseguida") : (g.current || g.best ? "" : "+") + num(x.n) + " " + esc(g.unit)} ${esc(x.note || "")}</div>`,
             ),
         )
         .join(""),
@@ -286,10 +300,16 @@ function render() {
     stamp + goals,
     stamp + habits,
     annual +
+      trackingRecap(inYear) +
       `<section><h2>${tr("Mis datos")}</h2><div class="card"><button class="item" onclick="printStory()">${tr("Imprimir o guardar PDF")} · ${allYears ? tr("Mi historia") : year}</button><button class="item" onclick="backup()">${tr("Exportar copia JSON ↓")}</button><button class="item" onclick="this.nextElementSibling.click()">${tr("Restaurar copia JSON ↑")}</button><input hidden type="file" accept=".json" onchange="restore(this)"></div></section>`,
   ][tab];
 }
 document.body.inert = true;
+initTrackingUI();
+if (location.hash === "#seguimientos") {
+  tab = 1;
+  filterIndex = 3;
+}
 start();
 function refreshToday() {
   const now = key(new Date());
