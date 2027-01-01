@@ -251,7 +251,7 @@ function render() {
   $("nav").innerHTML = [t("home"), t("goals"), t("habits"), t("year")]
     .map(
       (v, i) =>
-        `<button class="${tab === i ? "active" : ""}" onclick="tab=${i};window.scrollTo(0,0);render()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${paths[i]}"/></svg>${v}</button>`,
+        `<button class="${tab === i ? "active" : ""}" onclick="annualPage=-1;tab=${i};window.scrollTo(0,0);render()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${paths[i]}"/></svg>${v}</button>`,
     )
     .join("");
   const dateLabel = format(date(day), {
@@ -299,13 +299,12 @@ function render() {
     calendar() + (tab === 0 ? memories() : "") + habits + moments + goals,
     stamp + goals,
     stamp + habits,
-    annual +
-      trackingRecap(inYear) +
-      `<section><h2>${tr("Mis datos")}</h2><div class="card"><button class="item" onclick="printStory()">${tr("Imprimir o guardar PDF")} · ${allYears ? tr("Mi historia") : year}</button><button class="item" onclick="backup()">${tr("Exportar copia JSON ↓")}</button><button class="item" onclick="this.nextElementSibling.click()">${tr("Restaurar copia JSON ↑")}</button><input hidden type="file" accept=".json" onchange="restore(this)"></div></section>`,
+    annual,
   ][tab];
 }
 document.body.inert = true;
 initTrackingUI();
+if (location.hash === "#anio") tab = 3;
 if (location.hash === "#seguimientos") {
   tab = 1;
   filterIndex = 3;

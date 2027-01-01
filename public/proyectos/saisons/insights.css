@@ -119,3 +119,112 @@
     padding: 4mm 2mm;
   }
 }
+.yrTop,
+.yrStats {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.yrTop h1 {
+  margin: 0;
+}
+.yrStats {
+  display: flex;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--primary) 23%, var(--surface)),
+    var(--surface)
+  );
+  border-radius: 22px;
+  padding: 18px;
+  font-size: 14px;
+}
+.yrStats span:last-child {
+  text-align: right;
+}
+.yrStats b,
+.yrGrid b {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+.yrGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.yrGrid button {
+  border-radius: 20px;
+  padding: 16px 12px;
+  background: var(--surface);
+  text-align: left;
+  color: var(--text);
+  min-width: 0;
+}
+.yrGrid span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in srgb, var(--tone) 65%, var(--text));
+  font-weight: 600;
+  font-size: clamp(12px, 3.55vw, 16px);
+}
+.yrGrid span:after {
+  content: "›";
+  margin-left: auto;
+  color: var(--secondary);
+  font-size: 20px;
+}
+.yrGrid svg {
+  width: 18px;
+}
+.yrGrid b {
+  margin: 10px 0 4px;
+}
+.yrGrid small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--secondary);
+}
+.yrMonths {
+  margin-top: 16px;
+}
+.yrMonths details {
+  padding: 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.yrMonths summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  padding: 14px 17px;
+  font-weight: 600;
+}
+.yrMonths summary::-webkit-details-marker {
+  display: none;
+}
+.yrMonths summary small {
+  margin-left: auto;
+}
+.yrMonths summary:after {
+  content: "⌄";
+}
+.yrMonths details[open] summary {
+  color: var(--primary);
+  background: var(--field);
+}
+.yrMonths details[open] summary:after {
+  transform: rotate(180deg);
+}
+.yrMonths .item span {
+  flex: 1;
+}
+.yrMonths .item > small {
+  min-width: 55px;
+}
+.yrMore {
+  width: 100%;
+  padding: 14px;
+}

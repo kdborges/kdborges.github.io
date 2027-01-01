@@ -64,7 +64,6 @@ function initTrackingUI() {
   label();
 }
 function memories() {
-  if (day !== today) return "";
   const rows =
     localStorage.saisons_memories === "off"
       ? []
@@ -76,16 +75,19 @@ function memories() {
               !m.archived &&
               ["none", "happy", "hope"].includes(m.mood),
           ),
-        ].filter((x) => x.date < today && x.date.slice(4) === today.slice(4));
-  const plans = data.moments
-    .filter(
-      (m) =>
-        !m.archived &&
-        m.status === "pending" &&
-        m.date > today &&
-        m.date <= back(-30),
-    )
-    .sort(byDate);
+        ].filter((x) => x.date < day && x.date.slice(4) === day.slice(4));
+  const plans =
+    day !== today
+      ? []
+      : data.moments
+          .filter(
+            (m) =>
+              !m.archived &&
+              m.status === "pending" &&
+              m.date > today &&
+              m.date <= back(-30),
+          )
+          .sort(byDate);
   const line = (a, s, id) =>
     a.length
       ? `<button class="item" id="${id}"><span>${esc(a[0].title)}<small>${s} ${a.length > 1 ? " · " + (a.length - 1) + tr(" más") : ""}</small></span>›</button>`
@@ -102,7 +104,7 @@ function memories() {
     ) +
     line(
       rows,
-      rows.length ? tr("Tal día como hoy · ") + rows[0].date.slice(0, 4) : "",
+      rows.length ? tr("Recuerdo · ") + prettyDay(rows[0].date) : "",
       "pastTrackingUI",
     );
   queueMicrotask(() => {
@@ -343,33 +345,6 @@ function measure(i, k = day) {
     change(false);
   };
   $("#removeMeasure").onclick = () => change(true);
-}
-function trackingRecap(include) {
-  const rows = data.goals
-    .map((g, i) => {
-      if (!g.current && isHours(g.unit)) {
-        const logs = g.log.filter((x) => include(x.date));
-        if (!logs.length) return "";
-        const hours = sum({ ...g, log: logs }, today);
-        return (
-          '<div class="item"><span>' +
-          esc(g.title) +
-          "<small>" +
-          durationText(hours) +
-          "</small></span></div>"
-        );
-      }
-      if (!g.current) return "";
-      const last = g.log
-        .filter((x) => include(x.date))
-        .sort(byDate)
-        .at(-1);
-      return last
-        ? `<button class="item" onclick="detail(${i})"><span>${esc(g.title)}<small>${summaryValue(g, last.date)}</small></span>›</button>`
-        : "";
-    })
-    .join("");
-  return rows ? section(tr("Evolución"), rows) : "";
 }
 function extraFields() {
   const f = form.elements,

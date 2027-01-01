@@ -87,8 +87,8 @@ const english = {
   "Exportar copia JSON ↓": "Export JSON backup ↓",
   "Restaurar copia JSON ↑": "Restore JSON backup ↑",
   "Información y privacidad": "Information and privacy",
-  "Saisons 1.0 · Tu diario se guarda en este navegador. Exporta una copia antes de cambiar de dispositivo o borrar datos.":
-    "Saisons 1.0 · Your journal is stored in this browser. Export a backup before switching devices or clearing data.",
+  "Saisons 1.2 · Tu diario se guarda en este navegador. Exporta una copia antes de cambiar de dispositivo o borrar datos.":
+    "Saisons 1.2 · Your journal is stored in this browser. Export a backup before switching devices or clearing data.",
   "Borrar todos los datos": "Delete all data",
   "Fecha de inicio del hábito": "Habit start date",
   "Fecha de inicio de la meta": "Goal start date",
@@ -236,7 +236,7 @@ Object.assign(english, {
   "En ": "In ",
   " días": " days",
   " más": " more",
-  "Tal día como hoy · ": "On this day · ",
+  "Recuerdo · ": "Memory · ",
   " · Sin objetivo": " · No target",
   "Objetivo alcanzado": "Target reached",
   " por encima": " above",
